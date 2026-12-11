@@ -1,4 +1,5 @@
 """Replay one trusted, single-transient V3 Xyce deck. Never produces a grade."""
+
 from __future__ import annotations
 
 import argparse
@@ -6,13 +7,13 @@ import hashlib
 import json
 import math
 import os
-from pathlib import Path
 import re
 import shutil
 import signal
 import statistics
 import subprocess
 import time
+from pathlib import Path
 
 # Xyce 7.10 transient factory. The iterative solvers can distribute the solve.
 _SOLVERS = {"klu", "aztecoo", "belos"}
@@ -30,10 +31,17 @@ def normalize_temperature(deck_text: str) -> str:
     if not temps:
         return deck_text
     line = temps[0]
-    literal = re.fullmatch(rf"[ \t]*\.temp[ \t]+({_NUMBER})[ \t]*", line[0], re.I)
+    literal = re.fullmatch(
+        rf"[ \t]*\.temp[ \t]+({_NUMBER})[ \t]*", line[0], re.IGNORECASE
+    )
     if not literal or not math.isfinite(float(literal[1])):
         raise ValueError("expected one finite literal after .temp")
-    return deck_text[:line.start()] + ".options device temp=" + literal[1] + deck_text[line.end():]
+    return (
+        deck_text[: line.start()]
+        + ".options device temp="
+        + literal[1]
+        + deck_text[line.end() :]
+    )
 
 
 def expected_names(deck: str) -> set[str]:
@@ -46,12 +54,23 @@ def expected_names(deck: str) -> set[str]:
             continue
         if fields[0] == ".tran":
             transients += 1
-        if fields[0] in {".step", ".dc", ".ac", ".control", ".meas_cont", ".measure_cont"}:
+        if fields[0] in {
+            ".step",
+            ".dc",
+            ".ac",
+            ".control",
+            ".meas_cont",
+            ".measure_cont",
+        }:
             raise ValueError("expected a single Xyce transient")
         if fields[0] in {".measure", ".meas"}:
-            if (len(fields) < 4 or fields[1] != "tran"
-                    or not re.fullmatch(r"[a-z_]\w*", fields[2], re.ASCII)
-                    or fields[2] in names or "default_val" in raw.lower()):
+            if (
+                len(fields) < 4
+                or fields[1] != "tran"
+                or not re.fullmatch(r"[a-z_]\w*", fields[2], re.ASCII)
+                or fields[2] in names
+                or "default_val" in raw.lower()
+            ):
                 raise ValueError("duplicate, ambiguous or unsupported .meas")
             names.add(fields[2])
     if transients != 1 or not names:
@@ -80,7 +99,9 @@ def measurements(mt0: str, names: set[str]) -> dict[str, float]:
 def _dependencies(deck: str) -> dict[str, str]:
     hashes = {}
     for line in deck.splitlines()[1:]:
-        mat = re.match(r"""(?i)^\s*\.(?:inc(?:lude)?|lib)\s+(?:"([^"]+)"|'([^']+)'|(\S+))""", line)
+        mat = re.match(
+            r"""(?i)^\s*\.(?:inc(?:lude)?|lib)\s+(?:"([^"]+)"|'([^']+)'|(\S+))""", line
+        )
         if mat:
             path = Path(next(s for s in mat.groups() if s))
             if not path.is_absolute():
@@ -115,8 +136,12 @@ def _stats(log: str) -> dict:
         if matches:  # last occurrence is Solution Summary
             stats[key] = float(matches[-1]) if key.endswith("_s") else int(matches[-1])
     # For MPI use the last (aggregate) timing table, last column = max rank wall.
-    for label, key in [("Netlist Import", "import"), ("Parse Context", "parse"),
-                       ("Distribute Devices", "distribute"), ("Instantiate", "instantiate")]:
+    for label, key in [
+        ("Netlist Import", "import"),
+        ("Parse Context", "parse"),
+        ("Distribute Devices", "distribute"),
+        ("Instantiate", "instantiate"),
+    ]:
         rows = re.findall(rf"(?m)^[ \t]*{label}\s+\d+([^\n]*)", log)
         if rows:
             fields = re.findall(rf"({_NUMBER})\s*\(", rows[-1])
@@ -136,11 +161,24 @@ def _run(folder, deck, names, args, solver, ranks):
         launcher = [args.mpirun]
         if os.geteuid() == 0:
             launcher.append("--allow-run-as-root")
-        cmd = launcher + ["--bind-to", "none", "--oversubscribe", "-np", str(ranks)] + cmd
-    record = dict(folder=folder.name, requested=solver, ranks=ranks, command=cmd,
-                  returncode=None, status="invalid")
-    env = dict(os.environ, OMP_NUM_THREADS="1", OMP_THREAD_LIMIT="1",
-               MKL_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1")
+        cmd = (
+            launcher + ["--bind-to", "none", "--oversubscribe", "-np", str(ranks)] + cmd
+        )
+    record = {
+        "folder": folder.name,
+        "requested": solver,
+        "ranks": ranks,
+        "command": cmd,
+        "returncode": None,
+        "status": "invalid",
+    }
+    env = dict(
+        os.environ,
+        OMP_NUM_THREADS="1",
+        OMP_THREAD_LIMIT="1",
+        MKL_NUM_THREADS="1",
+        OPENBLAS_NUM_THREADS="1",
+    )
     env.pop("VOLTROLL_LINEAR", None)
     if solver == "plugin":
         env["VOLTROLL_LINEAR"] = str(args.plugin)
@@ -148,8 +186,14 @@ def _run(folder, deck, names, args, solver, ranks):
     logfile = folder / "xyce.log"
     try:
         with logfile.open("xb") as stream:
-            proc = subprocess.Popen(cmd, cwd=folder, stdout=stream, stderr=subprocess.STDOUT,
-                                    start_new_session=True, env=env)
+            proc = subprocess.Popen(
+                cmd,
+                cwd=folder,
+                stdout=stream,
+                stderr=subprocess.STDOUT,
+                start_new_session=True,
+                env=env,
+            )
             try:
                 record["returncode"] = proc.wait(timeout=args.timeout)
             except BaseException:
@@ -171,12 +215,20 @@ def _run(folder, deck, names, args, solver, ranks):
     stats = record["stats"] = _stats(log)
     try:
         if solver == "plugin":
-            counts = re.findall(r"voltroll_linear accepted=(\d+) fallback=(\d+) rejected=(\d+)", log)
-            if len(counts) != 1 or int(counts[0][0]) == 0:
+            counts = re.findall(
+                r"voltroll_linear accepted=(\d+) fallback=(\d+) rejected=(\d+)", log
+            )
+            if len(counts) != 1:
                 raise ValueError("plugin use not confirmed")
-            stats["plugin"] = dict(zip(("accepted", "fallback", "rejected"), map(int, counts[0])))
+            stats["plugin"] = dict(
+                zip(("accepted", "fallback", "rejected"), map(int, counts[0]))
+            )
             if stats["plugin"]["rejected"]:
                 raise ValueError("plugin failed residual check")
+            if not stats["plugin"]["accepted"]:
+                raise ValueError("plugin use not confirmed")
+            if stats["plugin"]["fallback"]:
+                raise ValueError("plugin fell back to CPU")
         if stats.get("processors") != ranks:
             raise ValueError("Xyce processor count not confirmed")
         if "End of Xyce(TM) Simulation" not in log or "Unrecognized dot line" in log:
@@ -224,13 +276,15 @@ def sweep(args):
 
     save()
     baseline = (args.baseline, 1)
-    config = list(dict.fromkeys([baseline] + [(s, r) for s in args.solvers for r in args.ranks]))
+    config = list(
+        dict.fromkeys([baseline] + [(s, r) for s in args.solvers for r in args.ranks])
+    )
     if args.plugin:
         config.append(("plugin", 1))
         report["plugin_sha256"] = hashlib.sha256(args.plugin.read_bytes()).hexdigest()
     reference = None
     for i in range(args.repeat):
-        for solver, ranks in (config if i % 2 == 0 else reversed(config)):
+        for solver, ranks in config if i % 2 == 0 else reversed(config):
             folder = args.out / f"{i + 1:02d}-{solver}-{ranks}"
             rec, vals = _run(folder, deck, names, args, solver, ranks)
             report["runs"].append(rec)
@@ -253,7 +307,9 @@ def sweep(args):
     acceptable = {"match", "reference"}
     medians = {}
     for solver, ranks in config:
-        rows = [r for r in report["runs"] if (r["requested"], r["ranks"]) == (solver, ranks)]
+        rows = [
+            r for r in report["runs"] if (r["requested"], r["ranks"]) == (solver, ranks)
+        ]
         if all(r["status"] in acceptable for r in rows):
             medians[f"{solver}-{ranks}"] = statistics.median(r["wall_s"] for r in rows)
     report["matching_median_wall_s"] = medians
@@ -268,7 +324,9 @@ def main(argv=None):
     parser.add_argument("--out", type=Path, required=True, help="new private directory")
     parser.add_argument("--xyce", default="Xyce")
     parser.add_argument("--mpirun", default="mpirun")
-    parser.add_argument("--plugin", type=Path, help="trusted shared library for patched Xyce KLU")
+    parser.add_argument(
+        "--plugin", type=Path, help="trusted shared library for patched Xyce KLU"
+    )
     parser.add_argument("--baseline", default="original", choices=["original", "klu"])
     parser.add_argument("--ranks", default="1,2,4")
     parser.add_argument("--solvers", default="klu,aztecoo,belos")

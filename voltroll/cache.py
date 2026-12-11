@@ -5,16 +5,16 @@ The operator-supplied digest covers the *whole* environment, including all
 transitive PDK dependencies, Grader, Python, tool binaries, flags and startup.
 """
 
-from contextlib import contextmanager
 import fcntl
 import hashlib
 import json
 import os
-from pathlib import Path
 import re
 import struct
 import tempfile
 import time
+from contextlib import contextmanager
+from pathlib import Path
 
 
 def digest(data):
@@ -98,7 +98,7 @@ def deck_key(text, timeout):
             continue
         kind = stripped.split()[0].lower()
         if kind == ".include":
-            match = re.fullmatch(r'\.include\s+"([^"]+)"', stripped, re.I)
+            match = re.fullmatch(r'\.include\s+"([^"]+)"', stripped, re.IGNORECASE)
             if not match or not Path(match[1]).is_absolute():
                 return
             pex = Path(match[1]).read_bytes()
@@ -107,7 +107,9 @@ def deck_key(text, timeout):
             includes.append(digest(pex))
             lines[i] = ".include PEX"
         elif kind == ".lib":
-            match = re.fullmatch(r'\.lib\s+"([^"]+)"\s+(?:tt|ss|ff)', stripped, re.I)
+            match = re.fullmatch(
+                r'\.lib\s+"([^"]+)"\s+(?:tt|ss|ff)', stripped, re.IGNORECASE
+            )
             if not match or not Path(match[1]).is_absolute():
                 return
             libs.append(digest(Path(match[1]).read_bytes()))

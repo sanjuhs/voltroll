@@ -1,15 +1,15 @@
 """Trusted replay adapter. Import the private grader only inside one fresh process."""
 
 import argparse
-from contextlib import ExitStack
 import json
 import math
 import os
-from pathlib import Path
 import re
 import subprocess
 import threading
 import time
+from contextlib import ExitStack
+from pathlib import Path
 from unittest.mock import patch
 
 from .cache import Cache, deck_key, digest, physical_key, slots, write_json
@@ -110,16 +110,16 @@ class Replay:
         self.lock = threading.Lock()
         self.stream = stream
         self.start = time.monotonic()
-        self.totals = dict(accepted=0, fallback=0, rejected=0)
-        self.config = dict(
-            engine=args.engine,
-            threads=args.threads,
-            slots=args.slots,
-            chunk_size=args.chunk_size,
-            speculative_mc=args.speculative_mc,
-            plugin_sha256=digest(args.plugin.read_bytes()) if args.plugin else None,
-            grader_sha256=digest(Path(v3.__file__).read_bytes()),
-        )
+        self.totals = {"accepted": 0, "fallback": 0, "rejected": 0}
+        self.config = {
+            "engine": args.engine,
+            "threads": args.threads,
+            "slots": args.slots,
+            "chunk_size": args.chunk_size,
+            "speculative_mc": args.speculative_mc,
+            "plugin_sha256": digest(args.plugin.read_bytes()) if args.plugin else None,
+            "grader_sha256": digest(Path(v3.__file__).read_bytes()),
+        }
         self.cache = (
             Cache(args.cache, args.runtime_id, self.config) if args.cache else None
         )
@@ -168,11 +168,11 @@ class Replay:
                 gds_path, sp_path, top_cell, required_ports, work_dir, timeout_s
             )
             location = report.get("pex_path")
-            return dict(
-                result=dict(report, pex_path=None),
-                pex=Path(location).read_text() if location else None,
-                name=Path(location).name if location else None,
-            )
+            return {
+                "result": dict(report, pex_path=None),
+                "pex": Path(location).read_text() if location else None,
+                "name": Path(location).name if location else None,
+            }
 
         def valid(obj):
             r = obj["result"]
@@ -304,21 +304,21 @@ def grade(args):
         )
     args.work_dir = args.work_dir.resolve()
     args.slot_dir = args.slot_dir or args.work_dir / ".slots"
-    env = dict(
-        TRUE_V3_SPICE_ENGINE=args.engine,
-        TRUE_V3_PARALLEL="1",
-        TRUE_V3_SKIP_EXTRESIST="0",
-        TRUE_V3_XYCE_NP="1",
-        TRUE_V3_XYCE_METHOD="gear",
-        TRUE_V3_XYCE_LINSOL="klu",
-        TRUE_V3_XYCE_NONLIN_RELTOL="",
-        TRUE_V3_SPECULATIVE_MC=str(int(args.speculative_mc)),
-        TRUE_V3_NGSPICE_THREADS=str(args.threads),
-        TRUE_V3_CHUNK_SIZE=str(args.chunk_size or 0),
-        OPENBLAS_NUM_THREADS="1",
-        MKL_NUM_THREADS="1",
-        VOLTROLL_LINEAR=str(args.plugin or ""),
-    )
+    env = {
+        "TRUE_V3_SPICE_ENGINE": args.engine,
+        "TRUE_V3_PARALLEL": "1",
+        "TRUE_V3_SKIP_EXTRESIST": "0",
+        "TRUE_V3_XYCE_NP": "1",
+        "TRUE_V3_XYCE_METHOD": "gear",
+        "TRUE_V3_XYCE_LINSOL": "klu",
+        "TRUE_V3_XYCE_NONLIN_RELTOL": "",
+        "TRUE_V3_SPECULATIVE_MC": str(int(args.speculative_mc)),
+        "TRUE_V3_NGSPICE_THREADS": str(args.threads),
+        "TRUE_V3_CHUNK_SIZE": str(args.chunk_size or 0),
+        "OPENBLAS_NUM_THREADS": "1",
+        "MKL_NUM_THREADS": "1",
+        "VOLTROLL_LINEAR": str(args.plugin or ""),
+    }
     with patch.dict(os.environ, env):
         from grader import true_v3
 
