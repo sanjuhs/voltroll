@@ -26,6 +26,9 @@
  * only those rights set forth herein.
  */
 #include "pattern.hpp"
+#ifdef VR_CUDSS_CORRECT
+#include "correct.hpp"
+#endif
 #include <cuda_runtime.h>
 #include <cudss.h>
 #include <cstdio>
@@ -70,6 +73,10 @@ struct Plan {
     cudssData_t data = nullptr;
     cudssMatrix_t a = nullptr, b = nullptr, x = nullptr;
     bool analyzed = false;
+#ifdef VR_CUDSS_CORRECT
+    voltroll::Correction correction{rhs.bytes/sizeof(double)};
+    unsigned long long hits = 0, misses = 0;
+#endif
 
     Plan(int n, int nz, const int *ap, const int *ai)
         : pattern(n, nz, ap, ai), rows(n+1), cols(nz), values(nz),
@@ -110,6 +117,20 @@ struct Plan {
     }
 
     void solve(const double *ax, const double *input, double *output) {
+#ifdef VR_CUDSS_CORRECT
+        if (analyzed) {
+            auto old_lu = [&](const double *src, double *dst) {
+                rhs.put(src);
+                phase(CUDSS_PHASE_SOLVE);
+                solution.get(dst);
+            };
+            if (correction.attempt(pattern, ax, input, output, old_lu)) {
+                ++hits;
+                return;
+            }
+            ++misses;
+        }
+#endif
         pattern.update(ax);
         values.put(pattern.values.data());
         rhs.put(input);
@@ -121,6 +142,9 @@ struct Plan {
     }
 
     ~Plan() {
+#ifdef VR_CUDSS_CORRECT
+        std::fprintf(stderr, "voltroll_cudss_reuse hits=%llu misses=%llu\n", hits, misses);
+#endif
         if (x) cudssMatrixDestroy(x);
         if (b) cudssMatrixDestroy(b);
         if (a) cudssMatrixDestroy(a);

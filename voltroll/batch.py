@@ -147,6 +147,7 @@ def main(argv=None):
     parser.add_argument("--runtime-id")
     parser.add_argument("--plugin", type=Path)
     parser.add_argument("--speculative-mc", action="store_true")
+    parser.add_argument("--model-bins", action="store_true")
     args = parser.parse_args(argv)
     if min(args.jobs, args.slots) <= 0:
         parser.error("--jobs and --slots must be positive")
@@ -175,6 +176,10 @@ def main(argv=None):
         if not args.plugin.is_absolute() or not args.plugin.is_file():
             parser.error("--plugin requires an existing absolute file path")
         options += ["--plugin", str(args.plugin)]
+    if args.model_bins:
+        if args.cache or args.engine != "ngspice":
+            parser.error("model bins require a fresh ngspice replay")
+        options.append("--model-bins")
     if args.speculative_mc:
         options.append("--speculative-mc")
     try:

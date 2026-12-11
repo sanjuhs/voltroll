@@ -110,3 +110,23 @@ A separate offline measurement used the first eligible captured system from the 
 | PoCL CPU OpenCL | 26.40 ms | 25.36 ms | 3.19 × 10⁻¹⁶ | 271 ms |
 
 The OpenCL run tested the FP64 kernel on a CPU. Neither offline result measures KLU refactorization, GPU performance, the full 6T workload or rollout throughput. A useful next experiment would compare longer transients on a quiet host with parse, device load, assembly, transfer and solve time recorded separately.
+## Why the reference still uses explicit gate offsets
+
+A source from the original gate to a private gate imposes `Vprivate = Vgate − Δ`. It affects all voltage-dependent terminal currents and charges. Adding Δ to the signed BSIM4 `delvto` parameter changes threshold-related terms inside the model. These operations need a waveform comparison.
+
+We tested a 1.8 V inverter with 12 fF load, 1 ns edges, a 0.5 ps maximum step and KLU/Gear. One device at a time received a signed ±25 mV offset. The control offset was zero. A private copy of each pinned 1.8 V wrapper retains the original threshold expression and accepts an extra additive term. Both arms use the same diagnostic tolerances, tighter than the replay settings. The table reports worst absolute differences between the source and parameter implementations, over the two sampled output voltages and both 0.9 V crossing times.
+
+| Process, temperature | Voltage difference | Crossing time difference |
+| --- | ---: | ---: |
+| TT, 27 °C | 13.368 mV | 1.990 ps |
+| SS, 125 °C | 13.883 mV | 1.884 ps |
+| FF, −40 °C | 14.149 mV | 2.180 ps |
+
+[All readings](../benchmarks/delvto.json) include zero-offset controls. This is a counterexample to treating the substitution as lossless. It does not estimate how often SRAM logic or yield would change. Run with the source checkout installed and ngspice 47 on PATH.
+
+```sh
+for c in tt ss ff
+do
+  python scripts/check_delvto.py "$PDK_ROOT/sky130A/libs.tech/combined/sky130.lib.spice" --corner "$c"
+done
+```

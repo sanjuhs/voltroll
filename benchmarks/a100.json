@@ -1,0 +1,130 @@
+{
+  "commit": "7b8987e52331439ca4e9f0d7baa6fe4fee8e25a7",
+  "date_utc": "2026-12-11",
+  "device": "NVIDIA A100-SXM4-80GB",
+  "driver": "595.112.13",
+  "toolkit": "CUDA 12.9.1",
+  "cupy": "13.6.0",
+  "cudss": "0.7.1.6",
+  "script": "scripts/gpu-smoke.sh",
+  "exit_status": 0,
+  "level1": {
+    "warm_repeats": 5,
+    "seed": 42,
+    "runs": [
+      {
+        "device": "NVIDIA A100-SXM4-80GB",
+        "backend": "cuda",
+        "cells": 2048,
+        "timestep_ps": 2,
+        "model": "isolated 6T, Level 1",
+        "samples": 98304,
+        "cold_s": 0.7100224870082457,
+        "median_warm_s": 0.015532352001173422,
+        "median_kernel_s": 0.014923199653625489,
+        "newton_evaluations": 24137177,
+        "ngspice_cells": 0
+      },
+      {
+        "device": "NVIDIA A100-SXM4-80GB",
+        "backend": "cuda",
+        "cells": 32768,
+        "timestep_ps": 2,
+        "model": "isolated 6T, Level 1",
+        "samples": 1572864,
+        "cold_s": 0.5026989329780918,
+        "median_warm_s": 0.036683470010757446,
+        "median_kernel_s": 0.029564800262451174,
+        "newton_evaluations": 386198124,
+        "ngspice_cells": 0
+      },
+      {
+        "device": "NVIDIA A100-SXM4-80GB",
+        "backend": "cuda",
+        "cells": 2048,
+        "timestep_ps": 2,
+        "model": "isolated 6T, Level 1",
+        "samples": 98304,
+        "cold_s": 0.5538845210103318,
+        "median_warm_s": 0.015433261985890567,
+        "median_kernel_s": 0.014917887687683106,
+        "newton_evaluations": 24137177,
+        "ngspice_cells": 32,
+        "max_sample_error_v": 4.548763699041558e-8,
+        "rms_sample_error_v": 1.7233310032211868e-8,
+        "logic_agrees": true
+      }
+    ]
+  },
+  "sky130a_inverter": {
+    "tt": {
+      "accepted": 1465,
+      "fallback": 0,
+      "rejected": 0
+    },
+    "ss": {
+      "accepted": 1459,
+      "fallback": 0,
+      "rejected": 0
+    },
+    "ff": {
+      "accepted": 1464,
+      "fallback": 0,
+      "rejected": 0
+    }
+  },
+  "mismatch_arrays": {
+    "rows": 26,
+    "columns": 16,
+    "fets": 2496,
+    "seed": 42,
+    "duration_ps": 60,
+    "generic_bsim4": {
+      "provider": "cuDSS",
+      "steps": 81,
+      "signals": 7076,
+      "max_abs_delta": 1.0347278589506459e-13,
+      "reference_klu": {
+        "wall_s": 1.6581375430105254
+      },
+      "trial": {
+        "wall_s": 3.444488845008891,
+        "accepted": 204,
+        "fallback": 8,
+        "rejected": 8
+      }
+    },
+    "sky130a_ss_125c": [
+      {
+        "provider": "cuDSS",
+        "steps": 81,
+        "signals": 14564,
+        "max_abs_delta": 4.634869978727184e-13,
+        "reference_klu": {
+          "wall_s": 13.376799823017791
+        },
+        "trial": {
+          "wall_s": 16.840322391013615,
+          "accepted": 195,
+          "fallback": 5,
+          "rejected": 5
+        }
+      },
+      {
+        "provider": "gate elimination + cuDSS",
+        "steps": 81,
+        "signals": 14564,
+        "max_abs_delta": 5.280117722851517e-13,
+        "reference_klu": {
+          "wall_s": 13.444232198002283
+        },
+        "trial": {
+          "wall_s": 16.037172157986788,
+          "accepted": 194,
+          "fallback": 6,
+          "rejected": 6
+        }
+      }
+    ]
+  }
+}

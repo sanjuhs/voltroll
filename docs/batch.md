@@ -44,3 +44,6 @@ The last step writes `summary.json` and prints it to stdout. Interpret the field
 Batch exit code 0 permits failed design verdicts. Exit code 1 signals infrastructure errors in a completed batch. Invalid inputs use code 2. An interrupted run can leave partial receipts. Check for the final summary and compare its job count with the manifest before using the run.
 
 Measure identical workloads with one grade first. Increase concurrency while watching RAM, queue delays, throughput and electrical verdicts. A higher completion rate can coincide with longer waits for one design.
+## Model selection
+
+Use `--model-bins` on a separate uncached ngspice batch for eligible flattened transients. Follow [the model selection protocol](bins.md) and compare individual baseline and trial receipts with [the replay checker](compare.md). Count successful selections and bypasses separately. Experimental runs with all probes bypassed measure ordinary ngspice plus the selection overhead.

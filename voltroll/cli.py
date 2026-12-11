@@ -15,6 +15,14 @@ from unittest.mock import patch
 from .cache import Cache, deck_key, digest, physical_key, slots, write_json
 from .xyce import expected_names, measurements, normalize_temperature
 
+# A solver may emit measurements before aborting a later step. Xyce also
+# reports counts of recovered step failures on successful runs.
+_SOLVER_ABORT = re.compile(
+    r"\b(?:simulation(?:\(s\))?\s+aborted|time\s*step\s+too\s+small|fatal\s+error|"
+    r"transient\s+failure\s+(?:history|information))\b|^\s*(?:error|fatal)\s*:",
+    re.IGNORECASE | re.MULTILINE,
+)
+
 
 def checked_values(text, output):
     expected = expected_names(text)
@@ -97,6 +105,11 @@ def parser():
         type=positive,
         help="experimental ROM/ADC replay, resets history",
     )
+    g.add_argument(
+        "--model-bins",
+        action="store_true",
+        help="experimental ngspice specialization of eligible V3 PEX decks",
+    )
     return root
 
 
@@ -110,9 +123,16 @@ class Replay:
         self.lock = threading.Lock()
         self.stream = stream
         self.start = time.monotonic()
-        self.totals = {"accepted": 0, "fallback": 0, "rejected": 0}
+        self.totals = {
+            "accepted": 0,
+            "fallback": 0,
+            "rejected": 0,
+            "model_bins_selected": 0,
+            "model_bins_bypassed": 0,
+        }
         self.config = {
             "engine": args.engine,
+            "model_bins": args.model_bins,
             "threads": args.threads,
             "slots": args.slots,
             "chunk_size": args.chunk_size,
@@ -214,6 +234,24 @@ class Replay:
             before = time.monotonic()
             with slots(self.args.slot_dir, self.args.slots):
                 self.log("queue", before)
+                if self.args.model_bins and not dc:
+                    from .specialize import specialize
+
+                    stage_start = time.monotonic()
+                    try:
+                        slim = specialize(text, work_dir / "models")
+                    except (ValueError, OSError, subprocess.SubprocessError):
+                        selected = False
+                    else:
+                        (work_dir / "original.cir").write_text(text)
+                        tb_path.write_text(slim)
+                        selected = True
+                    with self.lock:
+                        key = (
+                            "model_bins_selected" if selected else "model_bins_bypassed"
+                        )
+                        self.totals[key] += 1
+                    self.log("model_bins", stage_start, selected=selected)
                 rc, output = self.simulate(tb_path, work_dir, timeout_s)
             # Preserve raw data only in the private run. Never write it to the shared trace.
             (work_dir / "solver.log").write_text(output)
@@ -222,10 +260,12 @@ class Replay:
             )
             for row in stats:
                 with self.lock:
-                    for key, count in zip(self.totals, row):
+                    for key, count in zip(("accepted", "fallback", "rejected"), row):
                         self.totals[key] += int(count)
             if rc:
                 return {"rc": rc, "out": output}
+            if _SOLVER_ABORT.search(output):
+                return {"rc": -5, "out": "aborted simulation or solver error"}
             if xyce and (
                 "Unrecognized dot line" in output
                 or "End of Xyce(TM) Simulation" not in output
@@ -256,7 +296,7 @@ class Replay:
 
         if self.cache and not dc:
             data, status = self.cache.run(
-                "transient", deck_key(text, timeout_s), compute, valid
+                "transient-v2", deck_key(text, timeout_s), compute, valid
             )
         else:
             data, status = compute(), "off"
@@ -282,6 +322,11 @@ class Replay:
             )
         if type(result.get("passed")) is not bool:
             raise ValueError("invalid verdict")
+        if self.args.plugin and self.totals["accepted"] == 0:
+            self.log("plugin_unused", self.start, **self.totals)
+            raise RuntimeError(
+                "no plugin solve accepted; check patch, device and solver.log"
+            )
         self.log("grade", self.start, passed=result["passed"], **self.totals)
         return result
 
@@ -295,6 +340,8 @@ def grade(args):
         raise ValueError("pass an absolute path to the built plugin")
     if args.plugin and args.cache:
         raise ValueError("plugin experiments require fresh measurements")
+    if args.model_bins and (args.cache or args.engine != "ngspice"):
+        raise ValueError("model bins require a fresh ngspice replay")
     if args.threads > 96 or (args.engine == "xyce" and args.threads != 1):
         raise ValueError("use 1..96 ngspice threads or one Xyce rank")
     cpu, gib = limits()
@@ -333,14 +380,16 @@ def grade(args):
             runner.config,
             cache_enabled=bool(args.cache),
             **runner.totals,
-            experimental=bool(args.chunk_size or args.plugin or args.cache),
+            experimental=bool(
+                args.chunk_size
+                or args.plugin
+                or args.cache
+                or args.model_bins
+                or args.engine == "xyce"
+            ),
         )
         write_json(args.work_dir / "result.json", result)
         print(json.dumps({"passed": result["passed"], **result["voltroll"]}))
-        if args.plugin and runner.totals["accepted"] == 0:
-            raise RuntimeError(
-                "no plugin solve accepted; check patch, device and solver.log"
-            )
     return 0
 
 

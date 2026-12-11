@@ -44,6 +44,12 @@ if wait "$pdkpid"; then
     check python3 native/tests/check_ngspice.py "$hook" "$lib" --gpu --sky130-lib "$sky"
     check python3 scripts/mismatch_example.py build/sky.sp --sky130 "$sky"
     check python3 scripts/check_constraints.py "$hook" "$lib" build/sky.sp --pairs 1
+    if [[ "${TEST_REUSE:-0}" == "1" ]]; then
+        check make -C native cuda-reuse
+        reuse="$PWD/native/build/libvoltroll_cudss_reuse.so"
+        check python3 native/tests/check_ngspice.py "$hook" "$reuse" --gpu --sky130-lib "$sky"
+        check python3 scripts/check_constraints.py "$hook" "$reuse" build/sky.sp --pairs 1
+    fi
     check c++ -std=c++17 -O3 -fPIC -shared native/constraint_fold.cpp -ldl -o build/fold.so
     export VOLTROLL_FOLDED_SOLVER="$lib"
     check python3 scripts/check_constraints.py "$hook" "$PWD/build/fold.so" build/sky.sp --pairs 1

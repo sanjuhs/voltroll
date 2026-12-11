@@ -1,0 +1,8 @@
+include LICENSE README.md
+recursive-include docs *.md
+recursive-include benchmarks *.json
+recursive-include scripts *.sh *.c *.py
+include native/Makefile native/*.md native/*.cpp native/*.hpp native/*.h native/*.py native/*requirements.txt
+include native/tests/*.cpp native/tests/*.py native/tests/*.c
+include xyce_native/Makefile xyce_native/*.cpp xyce_native/*.hpp xyce_native/*.py xyce_native/*.in
+include voltroll/*.cl voltroll/*.cuh

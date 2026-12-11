@@ -89,3 +89,9 @@ The following notice applies to the separately acquired NVIDIA deliverables.
 > 48 C.F.R. 227.7202-1 through 227.7202-4 (JUNE 1995), all
 > U.S. Government End Users acquire the Licensed Deliverables with
 > only those rights set forth herein.
+
+## Optional GPU reuse experiment
+
+Build with `make -C native cuda-reuse` and select `libvoltroll_cudss_reuse.so`. This variant keeps the last factors on the device and first tries the new right-hand side with those factors. It forms the residual using the **current** matrix on the CPU. Up to four corrections use GPU triangular solves. A changed pattern, tiny right-hand side, stalled progress or inadequate accuracy forces a fresh factorization. An accepted correction must meet half the host residual bound before the normal independent check. These checks cannot rule out a singular system with a consistent right-hand side or bound forward error on an ill-conditioned matrix.
+
+This variant was compiled with cuDSS 0.7.1 and its correction logic tested using a known CPU inverse. The [A100 results](../benchmarks/a100.json) predate this variant. GPU correctness, performance and the cost of additional vector transfers remain unmeasured. Set `TEST_REUSE=1` when running the GPU smoke script on a new worker to include it. Compare against the [CPU KLU variant](../docs/refine.md) and standard KLU before deciding to use it.

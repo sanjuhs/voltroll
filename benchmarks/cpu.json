@@ -1,0 +1,160 @@
+{
+  "shared_worker_vcpu_quota": 4,
+  "level1": {
+    "device": "cpu-haswell-AMD EPYC 7763 64-Core Processor",
+    "backend": "opencl-cpu",
+    "cells": 2048,
+    "timestep_ps": 2.0,
+    "model": "isolated 6T, Level 1",
+    "samples": 98304,
+    "cold_s": 0.9202518520000922,
+    "median_warm_s": 0.5399681279999413,
+    "median_kernel_s": 0.530690736,
+    "newton_evaluations": 24137177,
+    "ngspice_cells": 32,
+    "max_sample_error_v": 4.548763699041558e-08,
+    "rms_sample_error_v": 1.7233310032211868e-08,
+    "logic_agrees": true
+  },
+  "sky130a_array_60ps": {
+    "corner": "ss",
+    "devices": 2496,
+    "models": [
+      "nshort_model.32",
+      "pshort_model.32"
+    ],
+    "measures": 1,
+    "stock_seconds": 33.70865706299992,
+    "staged_seconds": 7.893161254999995,
+    "vectors": 14565,
+    "points": 81
+  },
+  "rom_21ns": {
+    "repeat1": {
+      "order": [
+        "stock",
+        "selected",
+        "selected",
+        "stock"
+      ],
+      "wall_s": [
+        24.920847397999978,
+        14.448317086000088,
+        11.236493722999967,
+        22.536198108000008
+      ]
+    },
+    "repeat2_profile": {
+      "measurements": 16,
+      "probe_s": 0.20890596499998537,
+      "median_wall_s": {
+        "stock": 28.67217303450002,
+        "selected": 14.983137433000024
+      },
+      "runs": [
+        {
+          "mode": "stock",
+          "wall_s": 27.312887207999893,
+          "equations": 10107,
+          "total_nnz": 243616,
+          "accepted": 240,
+          "rejected": 4,
+          "iterations": 584,
+          "analysis_s": 12.598,
+          "load_s": 3.84716,
+          "factor_s": 7.13761,
+          "solve_s": 0.318531
+        },
+        {
+          "mode": "selected",
+          "wall_s": 15.996563300999924,
+          "equations": 10107,
+          "total_nnz": 243616,
+          "accepted": 240,
+          "rejected": 4,
+          "iterations": 584,
+          "analysis_s": 13.1773,
+          "load_s": 3.55618,
+          "factor_s": 8.4854,
+          "solve_s": 0.359806
+        },
+        {
+          "mode": "selected",
+          "wall_s": 13.969711565000125,
+          "equations": 10107,
+          "total_nnz": 243616,
+          "accepted": 240,
+          "rejected": 4,
+          "iterations": 584,
+          "analysis_s": 11.1737,
+          "load_s": 3.07275,
+          "factor_s": 6.8966,
+          "solve_s": 0.335564
+        },
+        {
+          "mode": "stock",
+          "wall_s": 30.031458861000146,
+          "equations": 10107,
+          "total_nnz": 243616,
+          "accepted": 240,
+          "rejected": 4,
+          "iterations": 584,
+          "analysis_s": 13.6615,
+          "load_s": 3.92895,
+          "factor_s": 8.05789,
+          "solve_s": 0.327779
+        }
+      ],
+      "vectors": 7635,
+      "points": 240
+    }
+  },
+  "sram_4x2_4ns": {
+    "measurements": 4,
+    "probe_s": 0.3228798420000203,
+    "median_wall_s": {
+      "stock": 25.430477744999735,
+      "selected": 15.192757505999907
+    },
+    "runs": [
+      {
+        "mode": "stock",
+        "wall_s": 25.430477744999735,
+        "equations": 1849,
+        "total_nnz": 23239,
+        "accepted": 370,
+        "rejected": 45,
+        "iterations": 7777,
+        "analysis_s": 7.40081,
+        "load_s": 3.59133,
+        "factor_s": 2.74355,
+        "solve_s": 0.476246
+      },
+      {
+        "mode": "selected",
+        "wall_s": 15.192757505999907,
+        "equations": 1849,
+        "total_nnz": 23239,
+        "accepted": 370,
+        "rejected": 45,
+        "iterations": 7777,
+        "analysis_s": 5.41648,
+        "load_s": 2.45709,
+        "factor_s": 2.18977,
+        "solve_s": 0.396281
+      }
+    ],
+    "vectors": 1493,
+    "points": 370,
+    "other_attempts": [
+      {
+        "duration_ns": 80,
+        "stock_timeout_s": 100
+      },
+      {
+        "duration_ns": 13,
+        "stock_timeout_s": 75
+      }
+    ]
+  }
+}
