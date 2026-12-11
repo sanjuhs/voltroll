@@ -13,7 +13,8 @@ GPU_ENV = LD_LIBRARY_PATH="$(CUDSS)/lib:$(CUDA)/lib:$(CUBLAS)/lib:$${LD_LIBRARY_
 TEST_ENV = VOLTROLL_LINEAR="$(BUILD)/test_backend.so"
 
 .PHONY: test cuda test-ngspice test-cuda test-cuda-ngspice
-test: $(BUILD)/test_backend.so $(BUILD)/test_host $(BUILD)/test_pattern $(BUILD)/test_correct
+test: $(BUILD)/test_rows $(BUILD)/test_backend.so $(BUILD)/test_host $(BUILD)/test_pattern $(BUILD)/test_correct
+	$(BUILD)/test_rows
 	$(BUILD)/test_correct
 	$(BUILD)/test_pattern
 	$(TEST_ENV) $(BUILD)/test_host
@@ -40,6 +41,9 @@ test-cuda-ngspice: test-cuda
 
 $(BUILD):
 	mkdir -p "$@"
+
+$(BUILD)/test_rows: tests/test_rows.c vr_rows.h | $(BUILD)
+	$(CC) $(CPPFLAGS) $(CFLAGS) $< -o "$@"
 
 $(BUILD)/test_host: tests/test_host.c vr_host.h | $(BUILD)
 	$(CC) $(CPPFLAGS) $(CFLAGS) $< -ldl -lm -o "$@"

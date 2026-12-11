@@ -5,21 +5,22 @@ Use this after Magic writes a flattened RC netlist. It detects disconnected port
 ## Run
 
 ```sh
-python -m pip install '.[gpu,test]'
+python -m pip install '.[cuda,test]'
 python -m voltroll.pex original.spice --backend cpu --verify
-python -m voltroll.pex original.spice --backend gpu --verify --max-degree 4 \
+python -m voltroll.pex original.spice --backend cuda --verify --max-degree 4 \
   --write-reduced experiment.spice
-VOLTROLL_TEST_OPENCL=gpu python -m pytest -q tests/test_pex.py
+VOLTROLL_TEST_CUDA=1 python -m pytest -q tests/test_pex.py
+PYTHONPATH=. python scripts/bench_pex.py
 ```
 
-The GPU needs a working OpenCL driver exposing `cl_khr_fp64`. The first eligible GPU is selected. For kernel tests on a Linux x86-64 CPU, install `.[opencl-cpu,test]` and use `opencl-cpu` instead of `gpu` in both places. The `opencl` selector accepts either device type. The default `numpy` (alias `cpu`) uses the host. The OpenCL context and program are cached across calls in one Python process. The Python API can process several trusted extractions in one session.
+The `cuda` backend uses CuPy and the current CUDA device. CUDA 12 with CuPy 13.6 is a suitable environment. CUDA and OpenCL use the same FP64 kernel source. The CUDA path disables fused multiply-add contraction and caches compiled kernels per device. For OpenCL instead, install `.[gpu,test]`, choose `--backend gpu` and set `VOLTROLL_TEST_OPENCL=gpu` for pytest. This selects the first GPU with `cl_khr_fp64`. For kernel tests on a Linux x86-64 CPU, install `.[opencl-cpu,test]` and use `opencl-cpu` instead of `gpu` in both places. The `opencl` selector accepts either device type. The default `numpy` (alias `cpu`) uses the host. The OpenCL context and program are cached across calls in one Python process. The Python API can process several trusted extractions in one session.
 
 ```python
 from pathlib import Path
 from voltroll.pex import reduce_pex
 
 for path in Path("private").glob("*_rc_pex.spice"):
-    reduced, counts = reduce_pex(path.read_text(), backend="gpu",
+    reduced, counts = reduce_pex(path.read_text(), backend="cuda",
                                  verify=True, max_degree=4)
     print(counts["star_nodes_eliminated"], counts["resistors_out"])
 ```
@@ -42,7 +43,7 @@ Replacing the star by these branches is a Schur complement. The transformation p
 * With `--max-degree 3` through `10`, the host picks one independent set of additional resistor-only centers, preferring smaller degrees. One GPU work item per center computes all pairwise equivalent resistances. A degree-`d` center introduces up to `d(d−1)/2` branches. Reducing unknowns can increase the cost of device stamping and sparse factorization.
 * Parsing, topology construction, grouping parallel conductances and capacitors, and writing the resulting circuit run on the host. If any capacitor is nonpositive, capacitor merging is disabled to retain Magic's signed correction terms. The input and output retain the same device order. Passive names, order, node spelling and individual branch currents can change.
 
-With `--verify`, OpenCL chain results are checked exactly against NumPy and star resistances to a relative tolerance of 1e−13. SciPy independently stamps the original and emitted passive matrices and checks them on retained nodes. For eliminated set E and kept set K, the targets are
+With `--verify`, device chain results are checked exactly against NumPy and star resistances to a relative tolerance of 1e−13. SciPy independently stamps the original and emitted passive matrices and checks them on retained nodes. For eliminated set E and kept set K, the targets are
 
 ```text
 G' = G_KK − G_KE inv(G_EE) G_EK
@@ -55,9 +56,15 @@ The verifier uses diagonal scaling or a sparse solve, then recovers the conducta
 
 Use a trusted ASCII Magic file with a single `.subckt`, explicit ports and `.ends`. Supported syntax includes continuations, full-line comments, optional leading `.option scale=...`, positive literal resistances, literal capacitors, four-terminal SKY130 n/p FETs, two-terminal SKY130 MIM subcircuit calls with literal parameter assignments and V3 DC mismatch sources. Literal suffixes are f, p, n, u, m, k, meg, g and t, case-insensitive. Treat node names as case-insensitive and local except for protected grounds and globals. Expressions, includes, arbitrary device models, multiple subcircuits, initial conditions and extra passive parameters are rejected. Branch names beginning with `Rvoltroll_` are reserved for synthetic mesh elements. Omit this transform for branch probes, external references to internal nodes, implicit global nets or model-dependent resistors. This parser does not run a simulator.
 
+## Differential benchmark
+
+`scripts/bench_pex.py` runs on CUDA by default. Pass `--backend opencl-cpu` to test on PoCL or `--backend gpu` for an OpenCL GPU. The benchmark prints a single JSON record, rejects any mismatched topology, and requires relative agreement within 1e−13 on each emitted R and C value against NumPy. The first candidate call on the smallest deck includes device setup, kernel compilation or cache lookup and the full reduction. Accuracy checks, including the sparse Schur complement, run separately from timed trials.
+
+The deterministic workload shuffles eight synthetic networks with varying chain lengths and star degrees 3 through 10, includes signed correction capacitors and has 9,822 resistors and 437 capacitors. The full batch timing includes parsing, grouping, kernel dispatch, transfers, assembly and serialization. A separate isolated test transforms 65,536 six-arm stars and includes host transfers. Both timings report medians of three warm calls per backend with alternating order. Neither includes a layout extractor or SPICE simulation. Kernels can be fast even when the overall transformation spends most of its time on the host.
+
 ## Measured diagnostic
 
-Using MacroGen-Bench commit `84bce3bc5e8a65df26d44ac3c48421b176cee4a8`, the archived synthetic four-address ROM compiler produced a 1,236-FET design. Magic 8.3.706 flattened the GDS using the V3 extraction settings of extresist tolerance 10, resistance threshold 10 and capacitance threshold 0.05. This gave 26 ports, 3,908 nodes, 5,211 resistors and 2,329 capacitors, including one signed capacitor. PoCL on a CPU executed the OpenCL kernels. No hardware GPU benchmark was available.
+Using MacroGen-Bench commit `84bce3bc5e8a65df26d44ac3c48421b176cee4a8`, the archived synthetic four-address ROM compiler produced a 1,236-FET design. Magic 8.3.706 flattened the GDS using the V3 extraction settings of extresist tolerance 10, resistance threshold 10 and capacitance threshold 0.05. This gave 26 ports, 3,908 nodes, 5,211 resistors and 2,329 capacitors, including one signed capacitor. PoCL on a CPU executed the OpenCL kernels. The following circuit results are CPU measurements.
 
 | Degree limit | Nodes removed | Resistors after | Max abs. G error (S) |
 | ---: | ---: | ---: | ---: |

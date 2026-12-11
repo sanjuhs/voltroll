@@ -6,3 +6,4 @@ include native/Makefile native/*.md native/*.cpp native/*.hpp native/*.h native/
 include native/tests/*.cpp native/tests/*.py native/tests/*.c
 include xyce_native/Makefile xyce_native/*.cpp xyce_native/*.hpp xyce_native/*.py xyce_native/*.in
 include voltroll/*.cl voltroll/*.cuh
+recursive-include native/batch *.cpp *.c *.sh *.py
