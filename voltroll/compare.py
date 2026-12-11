@@ -8,6 +8,8 @@ import re
 from decimal import Decimal
 from pathlib import Path
 
+from .pivot import with_pivot
+
 _TEMP = re.compile(r"^(t1_p\d+|t2_\d+x\d+|t3_adc|t4_cim|t5_adder)_[a-z0-9_]{8}$")
 _LIB = re.compile(r'(?im)^\.lib[ \t]+"[^"\n]+"[ \t]+(\w+)[ \t]*$')
 _INC = re.compile(r'(?im)^\.include[ \t]+"([^"\n]+)"[ \t]*$')
@@ -41,6 +43,11 @@ def _canonical(directory, root):
     decks = list(directory.glob("tb*.spice"))
     _require(len(decks) == 1)
     text = decks[0].read_text()
+    prior = directory / "before-pivot.cir"
+    if prior.exists():
+        before = prior.read_text()
+        _require(with_pivot(before) == text)
+        text = before
     original = directory / "original.cir"
     if original.exists():
         before = original.read_text()
@@ -183,6 +190,21 @@ def _load(root):
     )
     _require(dirs - dc_dirs == {p.parent for p in root.rglob("values.json")})
     _require(dirs == {p.parent for p in root.rglob("tb*.spice")})
+    pivot_dirs = {p.parent for p in root.rglob("before-pivot.cir")}
+    pivot_rows = [r for r in records if r["stage"] == "klu_pivot"]
+    _require(config.get("klu_pivot", False) == start.get("klu_pivot", False))
+    _require(pivot_dirs <= dirs - dc_dirs)
+    if config.get("klu_pivot"):
+        _require(len(pivot_rows) == len(dirs - dc_dirs))
+        _require(all(type(r["applied"]) is bool for r in pivot_rows))
+        _require(
+            len(pivot_dirs)
+            == sum(r["applied"] for r in pivot_rows)
+            == config["pivot_applied"]
+            == grade["pivot_applied"]
+        )
+    else:
+        _require(not pivot_dirs and not pivot_rows)
     data = {}
     for directory in dirs:
         key, identity, text = _canonical(directory, root)

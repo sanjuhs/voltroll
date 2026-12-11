@@ -90,3 +90,15 @@ These are candidates for separate experiments. The sources describe different in
 | [Flash-CNNCap pipeline](https://github.com/THU-numbda/flash-cnncap/tree/main/full-pipeline) and [released models](https://github.com/THU-numbda/flash-cnncap/tree/main/models) | GPU candidate for fast routed DEF capacitance estimates. TensorRT inference and CUDA reduction produce SPEF. The deployment models include Sky130HD. | Check routed-net predictions against held-out reference extractions. Sky130HD DEF coverage alone gives no assurance for custom SKY130A transistor layouts. Keep resistance extraction and compare actual downstream timing. |
 
 For immediate latency work, retain Magic. In the Toronto T1 trace its flattened extraction took 1.54–1.77 seconds per payload and ran before the long transient jobs. Even eliminating that stage would save less than two seconds on that measured path. For larger designs, profile again before allocating GPU time to extraction.
+
+## Check the sign of the explicit capacitor network
+
+Use the optional screen on a trusted flat Magic subcircuit with NumPy installed. Pass only nodes held by ideal voltage sources as fixed. Node 0 is fixed implicitly.
+
+```sh
+python -m voltroll.passivity array_rc_pex.spice --fixed VPWR VGND
+```
+
+For a vector of voltage changes v the linear capacitors store quadratic energy proportional to the sum of Cᵢⱼ(vᵢ − vⱼ)². A test vector that raises just one free node by one volt has twice the energy, in joules, equal numerically to that node's capacitance diagonal in farads. The screen sums all incident terms with sign, using accurate summation and a guard of 32 units in the last place of the absolute sum. A significantly negative diagonal proves that the explicit capacitor matrix admits negative energy under that perturbation. A single negative component does not necessarily establish this. Conversely, nonnegative diagonals alone cannot establish positive semidefiniteness.
+
+Exit code 1 indicates at least one negative diagonal. Exit code 2 means the result is inconclusive, there are no explicit capacitors, or the command failed. Inspect the JSON and any error. Exit code 0 means all explicit capacitor values were nonnegative. This read-only screen checks no MOS device charges, internal voltage constraints or source dynamics. It is a reason to inspect extraction and convergence. Never delete negative entries, clamp them to zero, or assign a physical verdict from this test. [The 32 × 32 case](cores.md) shows why the check is useful.

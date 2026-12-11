@@ -2,6 +2,29 @@
 
 This standalone experiment measures the numerical work of solving **eight real linear systems** extracted from independent ngspice 47 transients. It compares a single CPU thread using KLU, eight sequential GPU solves using cuDSS and one grouped cuDSS solve with eight distinct matrices. The eight systems share a sparsity pattern. Both numerical coefficients and right-hand sides differ between every pair.
 
+## A100 measurement
+
+[Machine-readable data](../benchmarks/gpu-batch.json) · [Tested revision](https://github.com/sanjuhs/voltroll/tree/aa0809b384513ec66bbac4d3e4bf6ad1714a3942)
+
+**The 64 × 64 case was the first tested size at which the grouped A100 solve beat single-thread KLU.** Each column of timings below covers all eight distinct Newton systems. Times are median milliseconds over nine warm trials. The first three solve columns include numerical factorization, transfers where needed, corrections and validation. The last column is the separate one-time cost of setting up the grouped GPU solver.
+
+| Cells per circuit | Unknowns each | KLU | Serial CUDA | Grouped CUDA | KLU / grouped | Grouped setup |
+|---|---:|---:|---:|---:|---:|---:|
+| 8 × 8 | 3,012 | 2.55 | 27.46 | 4.97 | 0.51× | 114 |
+| 16 × 16 | 12,036 | 11.89 | 82.54 | 17.71 | 0.67× | 470 |
+| 32 × 32 | 48,132 | 76.94 | 354.30 | 80.74 | 0.95× | 2,200 |
+| 64 × 64 | 192,516 | 665.60 | 1,565.05 | **355.62** | **1.87×** | 10,107 |
+
+All sizes passed in mode 3 on one NVIDIA A100 SXM4 80 GB. This mode combines the systems into one block-diagonal matrix and uses matching. All corrections on the GPU paths used cuDSS. Host code assembled and validated the systems. The CPU control also performed residual corrections. The largest absolute difference in any component against fresh KLU factors was 2.38 × 10⁻¹³ or less. Peak normalized residual after correction was below 3.16 × 10⁻⁶, with a rejection limit of 1.
+
+At 64 × 64 there were 24,576 BSIM4 transistors per circuit, 913,288 stored coefficients per system and 1,540,128 unknowns across the batch. Grouping was 4.40× faster than eight serial CUDA solves. At the measured difference of about 310 ms per batch against one CPU thread, recovering 10.1 s of GPU setup alone takes about 33 similar batches if the sparsity pattern stays fixed. This rough calculation omits CPU setup, device evaluation and queue waiting. A CPU worker running eight independent KLU solves concurrently is an important unmeasured control.
+
+These results **do not measure a complete transient**. The eight CPU captures used the matrix-only mode and one distinct snapshot per seed. Constructing those snapshots took 67.25 s in the largest case. Repetitions rotate those same inputs. They establish solver throughput under structural reuse. The production ngspice plugin still submits individual systems. Do not apply this ratio to a full-array Monte Carlo grade.
+
+Two earlier experiments failed. cuDSS 0.7.1 rejected matching on uniform batches. After disabling the unsupported combination, the original three layouts failed the residual check. The successful run used a different matrix layout and retained the strict per-component and residual gates. Each grouped solve needed one correction, within the original two-correction limit.
+
+To reproduce on a fresh [CUDA developer worker](benchmarks.md#reproduction), run `BATCH_ONLY=1 bash scripts/gpu-large.sh`. This builds the hook with the optional row scan and sets up the pinned PDK. The smaller standalone command below uses a completed 6 × 8 capture by default.
+
 ## Reproduce
 
 Use a trusted Linux x86-64 checkout. After `scripts/gpu-smoke.sh` has built the ngspice hook, installed the cuDSS SDK and fetched the pinned PDK, run

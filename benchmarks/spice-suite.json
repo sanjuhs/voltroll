@@ -1,0 +1,1710 @@
+{
+  "engine": "ngspice 47 KLU",
+  "binary_sha256": "14e2dc6dc5b07c4da94b66719f83624041b300398b2e7c6eee3cff6d03b7c045",
+  "library_sha256": "48de7c677e2c6e7d09b2559279de9f818be71010a4aa933d728eb4db3b133c84",
+  "rows": [
+    {
+      "family": "mirror",
+      "corner": "ss",
+      "temp_c": 125,
+      "variant": 1,
+      "vdd": 1.6,
+      "sigma_mv": 20,
+      "seed": 713,
+      "first": "staged",
+      "fets": 2,
+      "stop_ps": 2600,
+      "geometries": 2,
+      "fixture_sha256": "d3a4d9810c08bff872cbcf77d35c3bfb270efbc4dcadcc5d364f50b8f1f2d940",
+      "staged": {
+        "seconds": 0.028254510999886406,
+        "exit_code": 0,
+        "vectors": 17,
+        "points": 544,
+        "waveform_sha256": "62014631ab8b61547d4b5c82a3cbb2a9166835dc0f5e63c88d1a10431c0ded53",
+        "measures": {
+          "y1": 1.546728406033383,
+          "y2": 1.267905913790808,
+          "y3": 1.221074615832928,
+          "y4": 1.386897065025718,
+          "y5": 1.558581291493485
+        }
+      },
+      "probe_stage_s": 0.061957722999977705,
+      "stock": {
+        "seconds": 5.844601484999657,
+        "exit_code": 0,
+        "vectors": 17,
+        "points": 544,
+        "waveform_sha256": "62014631ab8b61547d4b5c82a3cbb2a9166835dc0f5e63c88d1a10431c0ded53",
+        "measures": {
+          "y1": 1.546728406033383,
+          "y2": 1.267905913790808,
+          "y3": 1.221074615832928,
+          "y4": 1.386897065025718,
+          "y5": 1.558581291493485
+        }
+      },
+      "equal": true,
+      "candidate_s": 0.09021223399986411,
+      "ratio": 64.78723811460496
+    },
+    {
+      "family": "mirror",
+      "corner": "ff",
+      "temp_c": -40,
+      "variant": 2,
+      "vdd": 1.75,
+      "sigma_mv": 0,
+      "seed": 714,
+      "first": "stock",
+      "fets": 2,
+      "stop_ps": 3000,
+      "geometries": 2,
+      "fixture_sha256": "e52e561910a87b876730584a89c9744e6986455fde64d6c6e5b9fd7f7103bea6",
+      "stock": {
+        "seconds": 4.888305335000041,
+        "exit_code": 0,
+        "vectors": 13,
+        "points": 627,
+        "waveform_sha256": "df9b3223db6116bd19d91e18af5996cf3ff5c94320bf0073eb44b9cf8f440ea9",
+        "measures": {
+          "y1": 1.619662026273249,
+          "y2": 1.007329742976455,
+          "y3": 0.9420023624553542,
+          "y4": 1.572823389368545,
+          "y5": 1.722257315463087
+        }
+      },
+      "staged": {
+        "seconds": 0.0221039190000738,
+        "exit_code": 0,
+        "vectors": 13,
+        "points": 627,
+        "waveform_sha256": "df9b3223db6116bd19d91e18af5996cf3ff5c94320bf0073eb44b9cf8f440ea9",
+        "measures": {
+          "y1": 1.619662026273249,
+          "y2": 1.007329742976455,
+          "y3": 0.9420023624553542,
+          "y4": 1.572823389368545,
+          "y5": 1.722257315463087
+        }
+      },
+      "probe_stage_s": 0.05271921999974438,
+      "equal": true,
+      "candidate_s": 0.07482313899981818,
+      "ratio": 65.33146564476424
+    },
+    {
+      "family": "ring",
+      "corner": "ss",
+      "temp_c": 125,
+      "variant": 1,
+      "vdd": 1.6,
+      "sigma_mv": 10,
+      "seed": 710,
+      "first": "stock",
+      "fets": 10,
+      "stop_ps": 5000,
+      "geometries": 2,
+      "fixture_sha256": "3f070c48a26156ee094397e72807bb9e0f77631dc5b2161b5d7eb71c3bbab3e6",
+      "stock": {
+        "seconds": 5.068030267999802,
+        "exit_code": 0,
+        "vectors": 58,
+        "points": 1009,
+        "waveform_sha256": "b46c20e3737436b56946bcb1f01eec1e3ffaab110694b7af2027ac7f2032ec7e",
+        "measures": {
+          "y1": 1.529863378772114,
+          "y2": 1.595844185491217,
+          "y3": 1.3712455991552,
+          "y4": 0.02400828525755768,
+          "y5": 0.003278728265108377
+        }
+      },
+      "staged": {
+        "seconds": 0.10151050600006783,
+        "exit_code": 0,
+        "vectors": 58,
+        "points": 1009,
+        "waveform_sha256": "b46c20e3737436b56946bcb1f01eec1e3ffaab110694b7af2027ac7f2032ec7e",
+        "measures": {
+          "y1": 1.529863378772114,
+          "y2": 1.595844185491217,
+          "y3": 1.3712455991552,
+          "y4": 0.02400828525755768,
+          "y5": 0.003278728265108377
+        }
+      },
+      "probe_stage_s": 0.07609939699977986,
+      "equal": true,
+      "candidate_s": 0.1776099029998477,
+      "ratio": 28.534615369978262
+    },
+    {
+      "family": "mirror",
+      "corner": "tt",
+      "temp_c": 27,
+      "variant": 0,
+      "vdd": 1.8,
+      "sigma_mv": 10,
+      "seed": 712,
+      "first": "stock",
+      "fets": 2,
+      "stop_ps": 2200,
+      "geometries": 1,
+      "fixture_sha256": "8bea7a0586356b2b9eead5cb1ee3a3b8da64cac228e58e4e7ba697dcacd9bf98",
+      "stock": {
+        "seconds": 4.911188935000155,
+        "exit_code": 0,
+        "vectors": 17,
+        "points": 461,
+        "waveform_sha256": "ac2f137df56261f3a1efcc96c6da797407d312cab67df848b93ea17b01a186cb",
+        "measures": {
+          "y1": 1.765850172645032,
+          "y2": 1.532457866351743,
+          "y3": 1.481396886096806,
+          "y4": 1.481924875973377,
+          "y5": 1.717904300332543
+        }
+      },
+      "staged": {
+        "seconds": 0.021169210999687493,
+        "exit_code": 0,
+        "vectors": 17,
+        "points": 461,
+        "waveform_sha256": "ac2f137df56261f3a1efcc96c6da797407d312cab67df848b93ea17b01a186cb",
+        "measures": {
+          "y1": 1.765850172645032,
+          "y2": 1.532457866351743,
+          "y3": 1.481396886096806,
+          "y4": 1.481924875973377,
+          "y5": 1.717904300332543
+        }
+      },
+      "probe_stage_s": 0.04957062899984521,
+      "equal": true,
+      "candidate_s": 0.0707398399995327,
+      "ratio": 69.42606789939866
+    },
+    {
+      "family": "track_hold",
+      "corner": "ff",
+      "temp_c": -40,
+      "variant": 2,
+      "vdd": 1.75,
+      "sigma_mv": 10,
+      "seed": 708,
+      "first": "stock",
+      "fets": 2,
+      "stop_ps": 7000,
+      "geometries": 2,
+      "fixture_sha256": "963484a92b7195687d50990680f7810d9fed4d6bd6b7049f1b5b8797171ad1d6",
+      "stock": {
+        "seconds": 5.224821759000406,
+        "exit_code": 0,
+        "vectors": 20,
+        "points": 1469,
+        "waveform_sha256": "5ecd2e2bb79cac9e3e9e675abfc193e5314ef308a7124b51e6279d6b11b06f2a",
+        "measures": {
+          "y1": 1.179149212924463,
+          "y2": 0.3171907373765334,
+          "y3": 1.080581453942173,
+          "y4": 0.9090580143700605,
+          "y5": 0.5964098153407628
+        }
+      },
+      "staged": {
+        "seconds": 0.0469844069998544,
+        "exit_code": 0,
+        "vectors": 20,
+        "points": 1469,
+        "waveform_sha256": "5ecd2e2bb79cac9e3e9e675abfc193e5314ef308a7124b51e6279d6b11b06f2a",
+        "measures": {
+          "y1": 1.179149212924463,
+          "y2": 0.3171907373765334,
+          "y3": 1.080581453942173,
+          "y4": 0.9090580143700605,
+          "y5": 0.5964098153407628
+        }
+      },
+      "probe_stage_s": 0.09533757300005163,
+      "equal": true,
+      "candidate_s": 0.14232197999990603,
+      "ratio": 36.71127789961786
+    },
+    {
+      "family": "differential",
+      "corner": "ff",
+      "temp_c": -40,
+      "variant": 2,
+      "vdd": 1.75,
+      "sigma_mv": 0,
+      "seed": 705,
+      "first": "staged",
+      "fets": 2,
+      "stop_ps": 5400,
+      "geometries": 1,
+      "fixture_sha256": "04c5a6c43e4f72be0509047c616f70ef7ad64dbe1305a2c30f663fe3aa54abf7",
+      "staged": {
+        "seconds": 0.06950948599978801,
+        "exit_code": 0,
+        "vectors": 16,
+        "points": 1089,
+        "waveform_sha256": "04b0d1282f85d2b019d93c8ba265a57dc497b2f7f5133e7d0c9c97d7f1709538",
+        "measures": {
+          "y1": 1.411579423759042,
+          "y2": 1.660508793190991,
+          "y3": 1.412635977814798,
+          "y4": 1.638192037502625,
+          "y5": 1.454276010070418
+        }
+      },
+      "probe_stage_s": 0.058432517999790434,
+      "stock": {
+        "seconds": 5.77686260199971,
+        "exit_code": 0,
+        "vectors": 16,
+        "points": 1089,
+        "waveform_sha256": "04b0d1282f85d2b019d93c8ba265a57dc497b2f7f5133e7d0c9c97d7f1709538",
+        "measures": {
+          "y1": 1.411579423759042,
+          "y2": 1.660508793190991,
+          "y3": 1.412635977814798,
+          "y4": 1.638192037502625,
+          "y5": 1.454276010070418
+        }
+      },
+      "equal": true,
+      "candidate_s": 0.12794200399957845,
+      "ratio": 45.15219725664719
+    },
+    {
+      "family": "inverters",
+      "corner": "tt",
+      "temp_c": 27,
+      "variant": 0,
+      "vdd": 1.8,
+      "sigma_mv": 0,
+      "seed": 700,
+      "first": "stock",
+      "fets": 2,
+      "stop_ps": 1200,
+      "geometries": 2,
+      "fixture_sha256": "13718c86c74aac5a9c084631d6ae142f5024c54d30c96d57fd86732c0198e5f6",
+      "stock": {
+        "seconds": 5.225828240999817,
+        "exit_code": 0,
+        "vectors": 13,
+        "points": 267,
+        "waveform_sha256": "3a97237a64e2a11d3d4e571ac4d0198c7e4abe931a803d6f3cc31de579bfb125",
+        "measures": {
+          "y1": 9.106895839906922e-06,
+          "y2": 5.580678012527895e-07,
+          "y3": 1.690283880933877,
+          "y4": 1.799991732100124,
+          "y5": 1.799999991416895
+        }
+      },
+      "staged": {
+        "seconds": 0.022093377999681252,
+        "exit_code": 0,
+        "vectors": 13,
+        "points": 267,
+        "waveform_sha256": "3a97237a64e2a11d3d4e571ac4d0198c7e4abe931a803d6f3cc31de579bfb125",
+        "measures": {
+          "y1": 9.106895839906922e-06,
+          "y2": 5.580678012527895e-07,
+          "y3": 1.690283880933877,
+          "y4": 1.799991732100124,
+          "y5": 1.799999991416895
+        }
+      },
+      "probe_stage_s": 0.0969774850000249,
+      "equal": true,
+      "candidate_s": 0.11907086299970615,
+      "ratio": 43.888388051850384
+    },
+    {
+      "family": "inverters",
+      "corner": "ff",
+      "temp_c": -40,
+      "variant": 2,
+      "vdd": 1.75,
+      "sigma_mv": 20,
+      "seed": 702,
+      "first": "stock",
+      "fets": 14,
+      "stop_ps": 2200,
+      "geometries": 14,
+      "fixture_sha256": "e95d95319395787cc7119c94586dbe959fa816064258a58838598f75f07862a5",
+      "stock": {
+        "seconds": 5.645282341999973,
+        "exit_code": 0,
+        "vectors": 89,
+        "points": 479,
+        "waveform_sha256": "a9c783972713b041c29d5fcad8cb7765c8b2926bdc9f324d78aca1086ce3dbc1",
+        "measures": {
+          "y1": 0.5888918841075855,
+          "y2": 0.0001499782860195624,
+          "y3": 1.750000064195483,
+          "y4": 7.001158956093348e-05,
+          "y5": 0.3463140495791512
+        }
+      },
+      "staged": {
+        "seconds": 0.11686153100026786,
+        "exit_code": 0,
+        "vectors": 89,
+        "points": 479,
+        "waveform_sha256": "a9c783972713b041c29d5fcad8cb7765c8b2926bdc9f324d78aca1086ce3dbc1",
+        "measures": {
+          "y1": 0.5888918841075855,
+          "y2": 0.0001499782860195624,
+          "y3": 1.750000064195483,
+          "y4": 7.001158956093348e-05,
+          "y5": 0.3463140495791512
+        }
+      },
+      "probe_stage_s": 0.1785182450003049,
+      "equal": true,
+      "candidate_s": 0.29537977600057275,
+      "ratio": 19.111946045991406
+    },
+    {
+      "family": "ring",
+      "corner": "tt",
+      "temp_c": 27,
+      "variant": 0,
+      "vdd": 1.8,
+      "sigma_mv": 0,
+      "seed": 709,
+      "first": "staged",
+      "fets": 6,
+      "stop_ps": 4000,
+      "geometries": 2,
+      "fixture_sha256": "63a0650782f1ade1ee2f1eefdcd692394382f77570f4f9af9788b073f19a157f",
+      "staged": {
+        "seconds": 0.19707568800004083,
+        "exit_code": 0,
+        "vectors": 24,
+        "points": 809,
+        "waveform_sha256": "4c407a465c913b3163f908af3539b943ab2deaaa736bc584ee5854491d83daba",
+        "measures": {
+          "y1": 0.003621490228366524,
+          "y2": 0.3374103000282703,
+          "y3": 1.672086912937299,
+          "y4": 1.740748564937398,
+          "y5": 1.304320625059133
+        }
+      },
+      "probe_stage_s": 0.2839596139997411,
+      "stock": {
+        "seconds": 6.357305301999986,
+        "exit_code": 0,
+        "vectors": 24,
+        "points": 809,
+        "waveform_sha256": "4c407a465c913b3163f908af3539b943ab2deaaa736bc584ee5854491d83daba",
+        "measures": {
+          "y1": 0.003621490228366524,
+          "y2": 0.3374103000282703,
+          "y3": 1.672086912937299,
+          "y4": 1.740748564937398,
+          "y5": 1.304320625059133
+        }
+      },
+      "equal": true,
+      "candidate_s": 0.48103530199978195,
+      "ratio": 13.215880987468292
+    },
+    {
+      "family": "inverters",
+      "corner": "ss",
+      "temp_c": 125,
+      "variant": 1,
+      "vdd": 1.6,
+      "sigma_mv": 10,
+      "seed": 701,
+      "first": "staged",
+      "fets": 8,
+      "stop_ps": 1700,
+      "geometries": 8,
+      "fixture_sha256": "3515a539789120481019bd7be62117f863f6ed9256a0e462e22fc074370e01d1",
+      "staged": {
+        "seconds": 0.047053921000042465,
+        "exit_code": 0,
+        "vectors": 53,
+        "points": 373,
+        "waveform_sha256": "37d4ad2e43a513b76b7549c524bfce7a3400925a1fa2f2588961a68d8a408893",
+        "measures": {
+          "y1": -0.03216668337115747,
+          "y2": 1.599986134679567,
+          "y3": 0.07169506004878977,
+          "y4": 0.0001855860943736203,
+          "y5": 1.561349761308633
+        }
+      },
+      "probe_stage_s": 0.1111759489999713,
+      "stock": {
+        "seconds": 6.1101337299996885,
+        "exit_code": 0,
+        "vectors": 53,
+        "points": 373,
+        "waveform_sha256": "37d4ad2e43a513b76b7549c524bfce7a3400925a1fa2f2588961a68d8a408893",
+        "measures": {
+          "y1": -0.03216668337115747,
+          "y2": 1.599986134679567,
+          "y3": 0.07169506004878977,
+          "y4": 0.0001855860943736203,
+          "y5": 1.561349761308633
+        }
+      },
+      "equal": true,
+      "candidate_s": 0.15822987000001376,
+      "ratio": 38.61555172862846
+    },
+    {
+      "family": "differential",
+      "corner": "tt",
+      "temp_c": 27,
+      "variant": 0,
+      "vdd": 1.8,
+      "sigma_mv": 10,
+      "seed": 703,
+      "first": "staged",
+      "fets": 2,
+      "stop_ps": 3600,
+      "geometries": 1,
+      "fixture_sha256": "b6446cfb9e43896aac03ca09869e4e3405c35b180e48ad09c7aeb757f58524a3",
+      "staged": {
+        "seconds": 0.03242614600003435,
+        "exit_code": 0,
+        "vectors": 20,
+        "points": 729,
+        "waveform_sha256": "05f9af81cb4ae4d6737b5a727d1009aff0fdae38886689e6b847b89c206ce39f",
+        "measures": {
+          "y1": 1.597789404616277,
+          "y2": 1.675061030434393,
+          "y3": 1.749318332845585,
+          "y4": 1.633556545091189,
+          "y5": 1.628277884357713
+        }
+      },
+      "probe_stage_s": 0.06310960300015722,
+      "stock": {
+        "seconds": 5.504907535999791,
+        "exit_code": 0,
+        "vectors": 20,
+        "points": 729,
+        "waveform_sha256": "05f9af81cb4ae4d6737b5a727d1009aff0fdae38886689e6b847b89c206ce39f",
+        "measures": {
+          "y1": 1.597789404616277,
+          "y2": 1.675061030434393,
+          "y3": 1.749318332845585,
+          "y4": 1.633556545091189,
+          "y5": 1.628277884357713
+        }
+      },
+      "equal": true,
+      "candidate_s": 0.09553574900019157,
+      "ratio": 57.62144112136236
+    },
+    {
+      "family": "ring",
+      "corner": "ff",
+      "temp_c": -40,
+      "variant": 2,
+      "vdd": 1.75,
+      "sigma_mv": 20,
+      "seed": 711,
+      "first": "staged",
+      "fets": 14,
+      "stop_ps": 6000,
+      "geometries": 2,
+      "fixture_sha256": "009b864481f95447c0fce2e7ae51f7927e04a559ca3a6b5e89873944d1cc2277",
+      "staged": {
+        "seconds": 0.18650848800007225,
+        "exit_code": 0,
+        "vectors": 80,
+        "points": 1209,
+        "waveform_sha256": "bcd68650298336d68916d1ffac0afc75f4d8a8b7011739068ec0d8e31db98e49",
+        "measures": {
+          "y1": 1.794153693691683,
+          "y2": 0.0005887037902764531,
+          "y3": 1.749270050453208,
+          "y4": 0.0003062299299127372,
+          "y5": 1.747519098483523
+        }
+      },
+      "probe_stage_s": 0.09867011100004675,
+      "stock": {
+        "seconds": 5.452111246000186,
+        "exit_code": 0,
+        "vectors": 80,
+        "points": 1209,
+        "waveform_sha256": "bcd68650298336d68916d1ffac0afc75f4d8a8b7011739068ec0d8e31db98e49",
+        "measures": {
+          "y1": 1.794153693691683,
+          "y2": 0.0005887037902764531,
+          "y3": 1.749270050453208,
+          "y4": 0.0003062299299127372,
+          "y5": 1.747519098483523
+        }
+      },
+      "equal": true,
+      "candidate_s": 0.285178599000119,
+      "ratio": 19.11823420521787
+    },
+    {
+      "family": "differential",
+      "corner": "ss",
+      "temp_c": 125,
+      "variant": 1,
+      "vdd": 1.6,
+      "sigma_mv": 20,
+      "seed": 704,
+      "first": "stock",
+      "fets": 2,
+      "stop_ps": 4500,
+      "geometries": 1,
+      "fixture_sha256": "cdb725fdc8e5ac1fea7df98f56ffcf25b9c81c8a9e33a8dc70ace722e1b73819",
+      "stock": {
+        "seconds": 5.293166294000002,
+        "exit_code": 0,
+        "vectors": 20,
+        "points": 909,
+        "waveform_sha256": "9663d2e0eddd2e5099e9b6504a17a38b75960b1fd22609074cdc9071dc72d7bd",
+        "measures": {
+          "y1": 1.343583373181185,
+          "y2": 1.494475801300054,
+          "y3": 1.439653977538049,
+          "y4": 1.376581612640189,
+          "y5": 1.519596258929461
+        }
+      },
+      "staged": {
+        "seconds": 0.057655095999962214,
+        "exit_code": 0,
+        "vectors": 20,
+        "points": 909,
+        "waveform_sha256": "9663d2e0eddd2e5099e9b6504a17a38b75960b1fd22609074cdc9071dc72d7bd",
+        "measures": {
+          "y1": 1.343583373181185,
+          "y2": 1.494475801300054,
+          "y3": 1.439653977538049,
+          "y4": 1.376581612640189,
+          "y5": 1.519596258929461
+        }
+      },
+      "probe_stage_s": 0.06694962999972631,
+      "equal": true,
+      "candidate_s": 0.12460472599968853,
+      "ratio": 42.47965919056099
+    },
+    {
+      "family": "sram",
+      "corner": "tt",
+      "temp_c": 27,
+      "variant": 0,
+      "vdd": 1.8,
+      "sigma_mv": 20,
+      "seed": 715,
+      "first": "staged",
+      "fets": 6,
+      "stop_ps": 1200,
+      "geometries": 3,
+      "fixture_sha256": "5775ff2c3ba934cf21a44634a283d5cbfd5d71c4cd45b3e766daad804477e102",
+      "staged": {
+        "seconds": 0.0420684219998293,
+        "exit_code": 0,
+        "vectors": 39,
+        "points": 261,
+        "waveform_sha256": "f6618b1f6f0c0a12dd941e724063984f064f66c1aaf27e28d166d5279b82d1a8",
+        "measures": {
+          "y1": 1.840095037376516,
+          "y2": 1.800933125283505,
+          "y3": 1.800021702354727,
+          "y4": 1.796161521151413,
+          "y5": 1.799933535799025
+        }
+      },
+      "probe_stage_s": 0.14720522900006472,
+      "stock": {
+        "seconds": 5.331941527999788,
+        "exit_code": 0,
+        "vectors": 39,
+        "points": 261,
+        "waveform_sha256": "f6618b1f6f0c0a12dd941e724063984f064f66c1aaf27e28d166d5279b82d1a8",
+        "measures": {
+          "y1": 1.840095037376516,
+          "y2": 1.800933125283505,
+          "y3": 1.800021702354727,
+          "y4": 1.796161521151413,
+          "y5": 1.799933535799025
+        }
+      },
+      "equal": true,
+      "candidate_s": 0.18927365099989402,
+      "ratio": 28.170543019761233
+    },
+    {
+      "family": "track_hold",
+      "corner": "ss",
+      "temp_c": 125,
+      "variant": 1,
+      "vdd": 1.6,
+      "sigma_mv": 0,
+      "seed": 707,
+      "first": "staged",
+      "fets": 2,
+      "stop_ps": 6000,
+      "geometries": 2,
+      "fixture_sha256": "9782aebda780d89d6a89e5825837d22f5b9b2de5182464fb84a5b1f762dace3b",
+      "staged": {
+        "seconds": 0.04173454200008564,
+        "exit_code": 0,
+        "vectors": 16,
+        "points": 1257,
+        "waveform_sha256": "e004ac11caf55d88c97e069c3087011600af632e9a81a39d5097d7dff30b338f",
+        "measures": {
+          "y1": 1.167753673854968,
+          "y2": 0.4817256945861147,
+          "y3": 0.326302326933485,
+          "y4": 1.152779143391717,
+          "y5": 0.4847138370475712
+        }
+      },
+      "probe_stage_s": 0.11280212099973141,
+      "stock": {
+        "seconds": 5.492784704999849,
+        "exit_code": 0,
+        "vectors": 16,
+        "points": 1257,
+        "waveform_sha256": "e004ac11caf55d88c97e069c3087011600af632e9a81a39d5097d7dff30b338f",
+        "measures": {
+          "y1": 1.167753673854968,
+          "y2": 0.4817256945861147,
+          "y3": 0.326302326933485,
+          "y4": 1.152779143391717,
+          "y5": 0.4847138370475712
+        }
+      },
+      "equal": true,
+      "candidate_s": 0.15453666299981705,
+      "ratio": 35.54357003946922
+    },
+    {
+      "family": "sram",
+      "corner": "ss",
+      "temp_c": 125,
+      "variant": 1,
+      "vdd": 1.6,
+      "sigma_mv": 0,
+      "seed": 716,
+      "first": "stock",
+      "fets": 24,
+      "stop_ps": 1800,
+      "geometries": 3,
+      "fixture_sha256": "3680b66008bfd4c9f51a31d20cebd4232315465f94d0adacfda4d98ab5f28c15",
+      "stock": {
+        "seconds": 5.413633322999885,
+        "exit_code": 0,
+        "vectors": 93,
+        "points": 393,
+        "waveform_sha256": "c19c078eddfc46b75226e9759ff2b6adee746ca1d67e9bd1e9cbb6185bc5bc0e",
+        "measures": {
+          "y1": 1.610280983039961,
+          "y2": 1.600150332918273,
+          "y3": 1.598538737638537,
+          "y4": 1.599986368011464,
+          "y5": 1.602512625928374
+        }
+      },
+      "staged": {
+        "seconds": 0.106089928000074,
+        "exit_code": 0,
+        "vectors": 93,
+        "points": 393,
+        "waveform_sha256": "c19c078eddfc46b75226e9759ff2b6adee746ca1d67e9bd1e9cbb6185bc5bc0e",
+        "measures": {
+          "y1": 1.610280983039961,
+          "y2": 1.600150332918273,
+          "y3": 1.598538737638537,
+          "y4": 1.599986368011464,
+          "y5": 1.602512625928374
+        }
+      },
+      "probe_stage_s": 0.11044994500025496,
+      "equal": true,
+      "candidate_s": 0.21653987300032895,
+      "ratio": 25.000630359618164
+    },
+    {
+      "family": "track_hold",
+      "corner": "tt",
+      "temp_c": 27,
+      "variant": 0,
+      "vdd": 1.8,
+      "sigma_mv": 20,
+      "seed": 706,
+      "first": "stock",
+      "fets": 2,
+      "stop_ps": 5000,
+      "geometries": 2,
+      "fixture_sha256": "6062355e9d666d0a31a9499f26dba3c2710cdfeb7089cf62683a429c022167f2",
+      "stock": {
+        "seconds": 5.444931889000145,
+        "exit_code": 0,
+        "vectors": 20,
+        "points": 1051,
+        "waveform_sha256": "97c8bdf424e523f7059f6ba7497bf36c95bf177b3a85d18085c1cd6d61ea137f",
+        "measures": {
+          "y1": 1.262052831754711,
+          "y2": 1.040912681839497,
+          "y3": 0.3114809743406235,
+          "y4": 0.9789225196069273,
+          "y5": 1.193315251891917
+        }
+      },
+      "staged": {
+        "seconds": 0.03349000500020338,
+        "exit_code": 0,
+        "vectors": 20,
+        "points": 1051,
+        "waveform_sha256": "97c8bdf424e523f7059f6ba7497bf36c95bf177b3a85d18085c1cd6d61ea137f",
+        "measures": {
+          "y1": 1.262052831754711,
+          "y2": 1.040912681839497,
+          "y3": 0.3114809743406235,
+          "y4": 0.9789225196069273,
+          "y5": 1.193315251891917
+        }
+      },
+      "probe_stage_s": 0.1002189359996919,
+      "equal": true,
+      "candidate_s": 0.13370894099989528,
+      "ratio": 40.72227218525656
+    },
+    {
+      "family": "sram",
+      "corner": "ff",
+      "temp_c": -40,
+      "variant": 2,
+      "vdd": 1.75,
+      "sigma_mv": 10,
+      "seed": 717,
+      "first": "staged",
+      "fets": 48,
+      "stop_ps": 2400,
+      "geometries": 3,
+      "fixture_sha256": "9e938ccc936263b59eb47f7fb17d39f478418de682f40861f4611b9b4a3cb8d1",
+      "staged": {
+        "seconds": 0.19149297900003148,
+        "exit_code": 0,
+        "vectors": 277,
+        "points": 519,
+        "waveform_sha256": "479686435accdf54a05336fad0c877975d4ae2dc758ff0f9651da2d62e7e1eb6",
+        "measures": {
+          "y1": 1.750696905526536,
+          "y2": 1.746931584348589,
+          "y3": 1.749999676230831,
+          "y4": 1.750088410948688,
+          "y5": 1.749694007042945
+        }
+      },
+      "probe_stage_s": 0.09803542000008747,
+      "stock": {
+        "seconds": 5.708990628000265,
+        "exit_code": 0,
+        "vectors": 277,
+        "points": 519,
+        "waveform_sha256": "479686435accdf54a05336fad0c877975d4ae2dc758ff0f9651da2d62e7e1eb6",
+        "measures": {
+          "y1": 1.750696905526536,
+          "y2": 1.746931584348589,
+          "y3": 1.749999676230831,
+          "y4": 1.750088410948688,
+          "y5": 1.749694007042945
+        }
+      },
+      "equal": true,
+      "candidate_s": 0.28952839900011895,
+      "ratio": 19.71824058612613
+    },
+    {
+      "family": "ring",
+      "corner": "ff",
+      "temp_c": -40,
+      "variant": 2,
+      "vdd": 1.75,
+      "sigma_mv": 20,
+      "seed": 711,
+      "first": "stock",
+      "fets": 14,
+      "stop_ps": 6000,
+      "geometries": 2,
+      "fixture_sha256": "009b864481f95447c0fce2e7ae51f7927e04a559ca3a6b5e89873944d1cc2277",
+      "stock": {
+        "seconds": 8.03229922599985,
+        "exit_code": 0,
+        "vectors": 80,
+        "points": 1209,
+        "waveform_sha256": "bcd68650298336d68916d1ffac0afc75f4d8a8b7011739068ec0d8e31db98e49",
+        "measures": {
+          "y1": 1.794153693691683,
+          "y2": 0.0005887037902764531,
+          "y3": 1.749270050453208,
+          "y4": 0.0003062299299127372,
+          "y5": 1.747519098483523
+        }
+      },
+      "staged": {
+        "seconds": 0.1936528090000138,
+        "exit_code": 0,
+        "vectors": 80,
+        "points": 1209,
+        "waveform_sha256": "bcd68650298336d68916d1ffac0afc75f4d8a8b7011739068ec0d8e31db98e49",
+        "measures": {
+          "y1": 1.794153693691683,
+          "y2": 0.0005887037902764531,
+          "y3": 1.749270050453208,
+          "y4": 0.0003062299299127372,
+          "y5": 1.747519098483523
+        }
+      },
+      "probe_stage_s": 0.09669692600027702,
+      "equal": true,
+      "candidate_s": 0.2903497350002908,
+      "ratio": 27.66422096438905
+    },
+    {
+      "family": "track_hold",
+      "corner": "ff",
+      "temp_c": -40,
+      "variant": 2,
+      "vdd": 1.75,
+      "sigma_mv": 10,
+      "seed": 708,
+      "first": "staged",
+      "fets": 2,
+      "stop_ps": 7000,
+      "geometries": 2,
+      "fixture_sha256": "963484a92b7195687d50990680f7810d9fed4d6bd6b7049f1b5b8797171ad1d6",
+      "staged": {
+        "seconds": 0.04799218300013308,
+        "exit_code": 0,
+        "vectors": 20,
+        "points": 1469,
+        "waveform_sha256": "5ecd2e2bb79cac9e3e9e675abfc193e5314ef308a7124b51e6279d6b11b06f2a",
+        "measures": {
+          "y1": 1.179149212924463,
+          "y2": 0.3171907373765334,
+          "y3": 1.080581453942173,
+          "y4": 0.9090580143700605,
+          "y5": 0.5964098153407628
+        }
+      },
+      "probe_stage_s": 0.0987651319996985,
+      "stock": {
+        "seconds": 5.891425576000074,
+        "exit_code": 0,
+        "vectors": 20,
+        "points": 1469,
+        "waveform_sha256": "5ecd2e2bb79cac9e3e9e675abfc193e5314ef308a7124b51e6279d6b11b06f2a",
+        "measures": {
+          "y1": 1.179149212924463,
+          "y2": 0.3171907373765334,
+          "y3": 1.080581453942173,
+          "y4": 0.9090580143700605,
+          "y5": 0.5964098153407628
+        }
+      },
+      "equal": true,
+      "candidate_s": 0.14675731499983158,
+      "ratio": 40.14399947291783
+    },
+    {
+      "family": "track_hold",
+      "corner": "tt",
+      "temp_c": 27,
+      "variant": 0,
+      "vdd": 1.8,
+      "sigma_mv": 20,
+      "seed": 706,
+      "first": "staged",
+      "fets": 2,
+      "stop_ps": 5000,
+      "geometries": 2,
+      "fixture_sha256": "6062355e9d666d0a31a9499f26dba3c2710cdfeb7089cf62683a429c022167f2",
+      "staged": {
+        "seconds": 0.03389651599991339,
+        "exit_code": 0,
+        "vectors": 20,
+        "points": 1051,
+        "waveform_sha256": "97c8bdf424e523f7059f6ba7497bf36c95bf177b3a85d18085c1cd6d61ea137f",
+        "measures": {
+          "y1": 1.262052831754711,
+          "y2": 1.040912681839497,
+          "y3": 0.3114809743406235,
+          "y4": 0.9789225196069273,
+          "y5": 1.193315251891917
+        }
+      },
+      "probe_stage_s": 0.12124649299994417,
+      "stock": {
+        "seconds": 5.6615412860001015,
+        "exit_code": 0,
+        "vectors": 20,
+        "points": 1051,
+        "waveform_sha256": "97c8bdf424e523f7059f6ba7497bf36c95bf177b3a85d18085c1cd6d61ea137f",
+        "measures": {
+          "y1": 1.262052831754711,
+          "y2": 1.040912681839497,
+          "y3": 0.3114809743406235,
+          "y4": 0.9789225196069273,
+          "y5": 1.193315251891917
+        }
+      },
+      "equal": true,
+      "candidate_s": 0.15514300899985756,
+      "ratio": 36.492403508850984
+    },
+    {
+      "family": "inverters",
+      "corner": "tt",
+      "temp_c": 27,
+      "variant": 0,
+      "vdd": 1.8,
+      "sigma_mv": 0,
+      "seed": 700,
+      "first": "staged",
+      "fets": 2,
+      "stop_ps": 1200,
+      "geometries": 2,
+      "fixture_sha256": "13718c86c74aac5a9c084631d6ae142f5024c54d30c96d57fd86732c0198e5f6",
+      "staged": {
+        "seconds": 0.03213750200029608,
+        "exit_code": 0,
+        "vectors": 13,
+        "points": 267,
+        "waveform_sha256": "3a97237a64e2a11d3d4e571ac4d0198c7e4abe931a803d6f3cc31de579bfb125",
+        "measures": {
+          "y1": 9.106895839906922e-06,
+          "y2": 5.580678012527895e-07,
+          "y3": 1.690283880933877,
+          "y4": 1.799991732100124,
+          "y5": 1.799999991416895
+        }
+      },
+      "probe_stage_s": 0.13652528800002983,
+      "stock": {
+        "seconds": 6.1409190469998975,
+        "exit_code": 0,
+        "vectors": 13,
+        "points": 267,
+        "waveform_sha256": "3a97237a64e2a11d3d4e571ac4d0198c7e4abe931a803d6f3cc31de579bfb125",
+        "measures": {
+          "y1": 9.106895839906922e-06,
+          "y2": 5.580678012527895e-07,
+          "y3": 1.690283880933877,
+          "y4": 1.799991732100124,
+          "y5": 1.799999991416895
+        }
+      },
+      "equal": true,
+      "candidate_s": 0.1686627900003259,
+      "ratio": 36.4094477921777
+    },
+    {
+      "family": "sram",
+      "corner": "ss",
+      "temp_c": 125,
+      "variant": 1,
+      "vdd": 1.6,
+      "sigma_mv": 0,
+      "seed": 716,
+      "first": "staged",
+      "fets": 24,
+      "stop_ps": 1800,
+      "geometries": 3,
+      "fixture_sha256": "3680b66008bfd4c9f51a31d20cebd4232315465f94d0adacfda4d98ab5f28c15",
+      "staged": {
+        "seconds": 0.09725649600022734,
+        "exit_code": 0,
+        "vectors": 93,
+        "points": 393,
+        "waveform_sha256": "c19c078eddfc46b75226e9759ff2b6adee746ca1d67e9bd1e9cbb6185bc5bc0e",
+        "measures": {
+          "y1": 1.610280983039961,
+          "y2": 1.600150332918273,
+          "y3": 1.598538737638537,
+          "y4": 1.599986368011464,
+          "y5": 1.602512625928374
+        }
+      },
+      "probe_stage_s": 0.17191348199958156,
+      "stock": {
+        "seconds": 5.907221177000338,
+        "exit_code": 0,
+        "vectors": 93,
+        "points": 393,
+        "waveform_sha256": "c19c078eddfc46b75226e9759ff2b6adee746ca1d67e9bd1e9cbb6185bc5bc0e",
+        "measures": {
+          "y1": 1.610280983039961,
+          "y2": 1.600150332918273,
+          "y3": 1.598538737638537,
+          "y4": 1.599986368011464,
+          "y5": 1.602512625928374
+        }
+      },
+      "equal": true,
+      "candidate_s": 0.2691699779998089,
+      "ratio": 21.946062562016227
+    },
+    {
+      "family": "inverters",
+      "corner": "ff",
+      "temp_c": -40,
+      "variant": 2,
+      "vdd": 1.75,
+      "sigma_mv": 20,
+      "seed": 702,
+      "first": "staged",
+      "fets": 14,
+      "stop_ps": 2200,
+      "geometries": 14,
+      "fixture_sha256": "e95d95319395787cc7119c94586dbe959fa816064258a58838598f75f07862a5",
+      "staged": {
+        "seconds": 0.09500888100001248,
+        "exit_code": 0,
+        "vectors": 89,
+        "points": 479,
+        "waveform_sha256": "a9c783972713b041c29d5fcad8cb7765c8b2926bdc9f324d78aca1086ce3dbc1",
+        "measures": {
+          "y1": 0.5888918841075855,
+          "y2": 0.0001499782860195624,
+          "y3": 1.750000064195483,
+          "y4": 7.001158956093348e-05,
+          "y5": 0.3463140495791512
+        }
+      },
+      "probe_stage_s": 0.12418010400006096,
+      "stock": {
+        "seconds": 7.109238925999762,
+        "exit_code": 0,
+        "vectors": 89,
+        "points": 479,
+        "waveform_sha256": "a9c783972713b041c29d5fcad8cb7765c8b2926bdc9f324d78aca1086ce3dbc1",
+        "measures": {
+          "y1": 0.5888918841075855,
+          "y2": 0.0001499782860195624,
+          "y3": 1.750000064195483,
+          "y4": 7.001158956093348e-05,
+          "y5": 0.3463140495791512
+        }
+      },
+      "equal": true,
+      "candidate_s": 0.21918898500007344,
+      "ratio": 32.43428918655461
+    },
+    {
+      "family": "mirror",
+      "corner": "ff",
+      "temp_c": -40,
+      "variant": 2,
+      "vdd": 1.75,
+      "sigma_mv": 0,
+      "seed": 714,
+      "first": "staged",
+      "fets": 2,
+      "stop_ps": 3000,
+      "geometries": 2,
+      "fixture_sha256": "e52e561910a87b876730584a89c9744e6986455fde64d6c6e5b9fd7f7103bea6",
+      "staged": {
+        "seconds": 0.06482354499985377,
+        "exit_code": 0,
+        "vectors": 13,
+        "points": 627,
+        "waveform_sha256": "df9b3223db6116bd19d91e18af5996cf3ff5c94320bf0073eb44b9cf8f440ea9",
+        "measures": {
+          "y1": 1.619662026273249,
+          "y2": 1.007329742976455,
+          "y3": 0.9420023624553542,
+          "y4": 1.572823389368545,
+          "y5": 1.722257315463087
+        }
+      },
+      "probe_stage_s": 0.172743881000315,
+      "stock": {
+        "seconds": 6.595540860000256,
+        "exit_code": 0,
+        "vectors": 13,
+        "points": 627,
+        "waveform_sha256": "df9b3223db6116bd19d91e18af5996cf3ff5c94320bf0073eb44b9cf8f440ea9",
+        "measures": {
+          "y1": 1.619662026273249,
+          "y2": 1.007329742976455,
+          "y3": 0.9420023624553542,
+          "y4": 1.572823389368545,
+          "y5": 1.722257315463087
+        }
+      },
+      "equal": true,
+      "candidate_s": 0.23756742600016878,
+      "ratio": 27.762816523489082
+    },
+    {
+      "family": "mirror",
+      "corner": "tt",
+      "temp_c": 27,
+      "variant": 0,
+      "vdd": 1.8,
+      "sigma_mv": 10,
+      "seed": 712,
+      "first": "staged",
+      "fets": 2,
+      "stop_ps": 2200,
+      "geometries": 1,
+      "fixture_sha256": "8bea7a0586356b2b9eead5cb1ee3a3b8da64cac228e58e4e7ba697dcacd9bf98",
+      "staged": {
+        "seconds": 0.02028932600023836,
+        "exit_code": 0,
+        "vectors": 17,
+        "points": 461,
+        "waveform_sha256": "ac2f137df56261f3a1efcc96c6da797407d312cab67df848b93ea17b01a186cb",
+        "measures": {
+          "y1": 1.765850172645032,
+          "y2": 1.532457866351743,
+          "y3": 1.481396886096806,
+          "y4": 1.481924875973377,
+          "y5": 1.717904300332543
+        }
+      },
+      "probe_stage_s": 0.042959653999787406,
+      "stock": {
+        "seconds": 5.7551409789998615,
+        "exit_code": 0,
+        "vectors": 17,
+        "points": 461,
+        "waveform_sha256": "ac2f137df56261f3a1efcc96c6da797407d312cab67df848b93ea17b01a186cb",
+        "measures": {
+          "y1": 1.765850172645032,
+          "y2": 1.532457866351743,
+          "y3": 1.481396886096806,
+          "y4": 1.481924875973377,
+          "y5": 1.717904300332543
+        }
+      },
+      "equal": true,
+      "candidate_s": 0.06324898000002577,
+      "ratio": 90.99183858771346
+    },
+    {
+      "family": "sram",
+      "corner": "tt",
+      "temp_c": 27,
+      "variant": 0,
+      "vdd": 1.8,
+      "sigma_mv": 20,
+      "seed": 715,
+      "first": "stock",
+      "fets": 6,
+      "stop_ps": 1200,
+      "geometries": 3,
+      "fixture_sha256": "5775ff2c3ba934cf21a44634a283d5cbfd5d71c4cd45b3e766daad804477e102",
+      "stock": {
+        "seconds": 4.78584493399967,
+        "exit_code": 0,
+        "vectors": 39,
+        "points": 261,
+        "waveform_sha256": "f6618b1f6f0c0a12dd941e724063984f064f66c1aaf27e28d166d5279b82d1a8",
+        "measures": {
+          "y1": 1.840095037376516,
+          "y2": 1.800933125283505,
+          "y3": 1.800021702354727,
+          "y4": 1.796161521151413,
+          "y5": 1.799933535799025
+        }
+      },
+      "staged": {
+        "seconds": 0.04744359699998313,
+        "exit_code": 0,
+        "vectors": 39,
+        "points": 261,
+        "waveform_sha256": "f6618b1f6f0c0a12dd941e724063984f064f66c1aaf27e28d166d5279b82d1a8",
+        "measures": {
+          "y1": 1.840095037376516,
+          "y2": 1.800933125283505,
+          "y3": 1.800021702354727,
+          "y4": 1.796161521151413,
+          "y5": 1.799933535799025
+        }
+      },
+      "probe_stage_s": 0.09820392299980085,
+      "equal": true,
+      "candidate_s": 0.14564751999978398,
+      "ratio": 32.85908976690278
+    },
+    {
+      "family": "track_hold",
+      "corner": "ss",
+      "temp_c": 125,
+      "variant": 1,
+      "vdd": 1.6,
+      "sigma_mv": 0,
+      "seed": 707,
+      "first": "stock",
+      "fets": 2,
+      "stop_ps": 6000,
+      "geometries": 2,
+      "fixture_sha256": "9782aebda780d89d6a89e5825837d22f5b9b2de5182464fb84a5b1f762dace3b",
+      "stock": {
+        "seconds": 5.22094032699988,
+        "exit_code": 0,
+        "vectors": 16,
+        "points": 1257,
+        "waveform_sha256": "e004ac11caf55d88c97e069c3087011600af632e9a81a39d5097d7dff30b338f",
+        "measures": {
+          "y1": 1.167753673854968,
+          "y2": 0.4817256945861147,
+          "y3": 0.326302326933485,
+          "y4": 1.152779143391717,
+          "y5": 0.4847138370475712
+        }
+      },
+      "staged": {
+        "seconds": 0.06749989500031006,
+        "exit_code": 0,
+        "vectors": 16,
+        "points": 1257,
+        "waveform_sha256": "e004ac11caf55d88c97e069c3087011600af632e9a81a39d5097d7dff30b338f",
+        "measures": {
+          "y1": 1.167753673854968,
+          "y2": 0.4817256945861147,
+          "y3": 0.326302326933485,
+          "y4": 1.152779143391717,
+          "y5": 0.4847138370475712
+        }
+      },
+      "probe_stage_s": 0.10733109400007379,
+      "equal": true,
+      "candidate_s": 0.17483098900038385,
+      "ratio": 29.862785521326643
+    },
+    {
+      "family": "differential",
+      "corner": "ff",
+      "temp_c": -40,
+      "variant": 2,
+      "vdd": 1.75,
+      "sigma_mv": 0,
+      "seed": 705,
+      "first": "stock",
+      "fets": 2,
+      "stop_ps": 5400,
+      "geometries": 1,
+      "fixture_sha256": "04c5a6c43e4f72be0509047c616f70ef7ad64dbe1305a2c30f663fe3aa54abf7",
+      "stock": {
+        "seconds": 5.208882945000369,
+        "exit_code": 0,
+        "vectors": 16,
+        "points": 1089,
+        "waveform_sha256": "04b0d1282f85d2b019d93c8ba265a57dc497b2f7f5133e7d0c9c97d7f1709538",
+        "measures": {
+          "y1": 1.411579423759042,
+          "y2": 1.660508793190991,
+          "y3": 1.412635977814798,
+          "y4": 1.638192037502625,
+          "y5": 1.454276010070418
+        }
+      },
+      "staged": {
+        "seconds": 0.03159661400013647,
+        "exit_code": 0,
+        "vectors": 16,
+        "points": 1089,
+        "waveform_sha256": "04b0d1282f85d2b019d93c8ba265a57dc497b2f7f5133e7d0c9c97d7f1709538",
+        "measures": {
+          "y1": 1.411579423759042,
+          "y2": 1.660508793190991,
+          "y3": 1.412635977814798,
+          "y4": 1.638192037502625,
+          "y5": 1.454276010070418
+        }
+      },
+      "probe_stage_s": 0.06244226199987679,
+      "equal": true,
+      "candidate_s": 0.09403887600001326,
+      "ratio": 55.39074015516343
+    },
+    {
+      "family": "sram",
+      "corner": "ff",
+      "temp_c": -40,
+      "variant": 2,
+      "vdd": 1.75,
+      "sigma_mv": 10,
+      "seed": 717,
+      "first": "stock",
+      "fets": 48,
+      "stop_ps": 2400,
+      "geometries": 3,
+      "fixture_sha256": "9e938ccc936263b59eb47f7fb17d39f478418de682f40861f4611b9b4a3cb8d1",
+      "stock": {
+        "seconds": 5.57982739299996,
+        "exit_code": 0,
+        "vectors": 277,
+        "points": 519,
+        "waveform_sha256": "479686435accdf54a05336fad0c877975d4ae2dc758ff0f9651da2d62e7e1eb6",
+        "measures": {
+          "y1": 1.750696905526536,
+          "y2": 1.746931584348589,
+          "y3": 1.749999676230831,
+          "y4": 1.750088410948688,
+          "y5": 1.749694007042945
+        }
+      },
+      "staged": {
+        "seconds": 0.38316926199968293,
+        "exit_code": 0,
+        "vectors": 277,
+        "points": 519,
+        "waveform_sha256": "479686435accdf54a05336fad0c877975d4ae2dc758ff0f9651da2d62e7e1eb6",
+        "measures": {
+          "y1": 1.750696905526536,
+          "y2": 1.746931584348589,
+          "y3": 1.749999676230831,
+          "y4": 1.750088410948688,
+          "y5": 1.749694007042945
+        }
+      },
+      "probe_stage_s": 0.15429865899977813,
+      "equal": true,
+      "candidate_s": 0.5374679209994611,
+      "ratio": 10.381693818347076
+    },
+    {
+      "family": "ring",
+      "corner": "ss",
+      "temp_c": 125,
+      "variant": 1,
+      "vdd": 1.6,
+      "sigma_mv": 10,
+      "seed": 710,
+      "first": "staged",
+      "fets": 10,
+      "stop_ps": 5000,
+      "geometries": 2,
+      "fixture_sha256": "3f070c48a26156ee094397e72807bb9e0f77631dc5b2161b5d7eb71c3bbab3e6",
+      "staged": {
+        "seconds": 0.11634404500000528,
+        "exit_code": 0,
+        "vectors": 58,
+        "points": 1009,
+        "waveform_sha256": "b46c20e3737436b56946bcb1f01eec1e3ffaab110694b7af2027ac7f2032ec7e",
+        "measures": {
+          "y1": 1.529863378772114,
+          "y2": 1.595844185491217,
+          "y3": 1.3712455991552,
+          "y4": 0.02400828525755768,
+          "y5": 0.003278728265108377
+        }
+      },
+      "probe_stage_s": 0.1424477770001431,
+      "stock": {
+        "seconds": 6.019335579000199,
+        "exit_code": 0,
+        "vectors": 58,
+        "points": 1009,
+        "waveform_sha256": "b46c20e3737436b56946bcb1f01eec1e3ffaab110694b7af2027ac7f2032ec7e",
+        "measures": {
+          "y1": 1.529863378772114,
+          "y2": 1.595844185491217,
+          "y3": 1.3712455991552,
+          "y4": 0.02400828525755768,
+          "y5": 0.003278728265108377
+        }
+      },
+      "equal": true,
+      "candidate_s": 0.2587918220001484,
+      "ratio": 23.25937323860546
+    },
+    {
+      "family": "differential",
+      "corner": "ss",
+      "temp_c": 125,
+      "variant": 1,
+      "vdd": 1.6,
+      "sigma_mv": 20,
+      "seed": 704,
+      "first": "staged",
+      "fets": 2,
+      "stop_ps": 4500,
+      "geometries": 1,
+      "fixture_sha256": "cdb725fdc8e5ac1fea7df98f56ffcf25b9c81c8a9e33a8dc70ace722e1b73819",
+      "staged": {
+        "seconds": 0.051773006999610516,
+        "exit_code": 0,
+        "vectors": 20,
+        "points": 909,
+        "waveform_sha256": "9663d2e0eddd2e5099e9b6504a17a38b75960b1fd22609074cdc9071dc72d7bd",
+        "measures": {
+          "y1": 1.343583373181185,
+          "y2": 1.494475801300054,
+          "y3": 1.439653977538049,
+          "y4": 1.376581612640189,
+          "y5": 1.519596258929461
+        }
+      },
+      "probe_stage_s": 0.07736080799986667,
+      "stock": {
+        "seconds": 5.875598749999881,
+        "exit_code": 0,
+        "vectors": 20,
+        "points": 909,
+        "waveform_sha256": "9663d2e0eddd2e5099e9b6504a17a38b75960b1fd22609074cdc9071dc72d7bd",
+        "measures": {
+          "y1": 1.343583373181185,
+          "y2": 1.494475801300054,
+          "y3": 1.439653977538049,
+          "y4": 1.376581612640189,
+          "y5": 1.519596258929461
+        }
+      },
+      "equal": true,
+      "candidate_s": 0.12913381499947718,
+      "ratio": 45.50007873633772
+    },
+    {
+      "family": "differential",
+      "corner": "tt",
+      "temp_c": 27,
+      "variant": 0,
+      "vdd": 1.8,
+      "sigma_mv": 10,
+      "seed": 703,
+      "first": "stock",
+      "fets": 2,
+      "stop_ps": 3600,
+      "geometries": 1,
+      "fixture_sha256": "b6446cfb9e43896aac03ca09869e4e3405c35b180e48ad09c7aeb757f58524a3",
+      "stock": {
+        "seconds": 5.426700026999697,
+        "exit_code": 0,
+        "vectors": 20,
+        "points": 729,
+        "waveform_sha256": "05f9af81cb4ae4d6737b5a727d1009aff0fdae38886689e6b847b89c206ce39f",
+        "measures": {
+          "y1": 1.597789404616277,
+          "y2": 1.675061030434393,
+          "y3": 1.749318332845585,
+          "y4": 1.633556545091189,
+          "y5": 1.628277884357713
+        }
+      },
+      "staged": {
+        "seconds": 0.03219756599992252,
+        "exit_code": 0,
+        "vectors": 20,
+        "points": 729,
+        "waveform_sha256": "05f9af81cb4ae4d6737b5a727d1009aff0fdae38886689e6b847b89c206ce39f",
+        "measures": {
+          "y1": 1.597789404616277,
+          "y2": 1.675061030434393,
+          "y3": 1.749318332845585,
+          "y4": 1.633556545091189,
+          "y5": 1.628277884357713
+        }
+      },
+      "probe_stage_s": 0.04321298400009255,
+      "equal": true,
+      "candidate_s": 0.07541055000001506,
+      "ratio": 71.96207993442049
+    },
+    {
+      "family": "ring",
+      "corner": "tt",
+      "temp_c": 27,
+      "variant": 0,
+      "vdd": 1.8,
+      "sigma_mv": 0,
+      "seed": 709,
+      "first": "stock",
+      "fets": 6,
+      "stop_ps": 4000,
+      "geometries": 2,
+      "fixture_sha256": "63a0650782f1ade1ee2f1eefdcd692394382f77570f4f9af9788b073f19a157f",
+      "stock": {
+        "seconds": 5.025947826999982,
+        "exit_code": 0,
+        "vectors": 24,
+        "points": 809,
+        "waveform_sha256": "4c407a465c913b3163f908af3539b943ab2deaaa736bc584ee5854491d83daba",
+        "measures": {
+          "y1": 0.003621490228366524,
+          "y2": 0.3374103000282703,
+          "y3": 1.672086912937299,
+          "y4": 1.740748564937398,
+          "y5": 1.304320625059133
+        }
+      },
+      "staged": {
+        "seconds": 0.06413939899994148,
+        "exit_code": 0,
+        "vectors": 24,
+        "points": 809,
+        "waveform_sha256": "4c407a465c913b3163f908af3539b943ab2deaaa736bc584ee5854491d83daba",
+        "measures": {
+          "y1": 0.003621490228366524,
+          "y2": 0.3374103000282703,
+          "y3": 1.672086912937299,
+          "y4": 1.740748564937398,
+          "y5": 1.304320625059133
+        }
+      },
+      "probe_stage_s": 0.18321693400002914,
+      "equal": true,
+      "candidate_s": 0.24735633299997062,
+      "ratio": 20.31865433176752
+    },
+    {
+      "family": "inverters",
+      "corner": "ss",
+      "temp_c": 125,
+      "variant": 1,
+      "vdd": 1.6,
+      "sigma_mv": 10,
+      "seed": 701,
+      "first": "stock",
+      "fets": 8,
+      "stop_ps": 1700,
+      "geometries": 8,
+      "fixture_sha256": "3515a539789120481019bd7be62117f863f6ed9256a0e462e22fc074370e01d1",
+      "stock": {
+        "seconds": 4.706447726999613,
+        "exit_code": 0,
+        "vectors": 53,
+        "points": 373,
+        "waveform_sha256": "37d4ad2e43a513b76b7549c524bfce7a3400925a1fa2f2588961a68d8a408893",
+        "measures": {
+          "y1": -0.03216668337115747,
+          "y2": 1.599986134679567,
+          "y3": 0.07169506004878977,
+          "y4": 0.0001855860943736203,
+          "y5": 1.561349761308633
+        }
+      },
+      "staged": {
+        "seconds": 0.049968154999987746,
+        "exit_code": 0,
+        "vectors": 53,
+        "points": 373,
+        "waveform_sha256": "37d4ad2e43a513b76b7549c524bfce7a3400925a1fa2f2588961a68d8a408893",
+        "measures": {
+          "y1": -0.03216668337115747,
+          "y2": 1.599986134679567,
+          "y3": 0.07169506004878977,
+          "y4": 0.0001855860943736203,
+          "y5": 1.561349761308633
+        }
+      },
+      "probe_stage_s": 0.1040876830002162,
+      "equal": true,
+      "candidate_s": 0.15405583800020395,
+      "ratio": 30.55027182412511
+    },
+    {
+      "family": "mirror",
+      "corner": "ss",
+      "temp_c": 125,
+      "variant": 1,
+      "vdd": 1.6,
+      "sigma_mv": 20,
+      "seed": 713,
+      "first": "stock",
+      "fets": 2,
+      "stop_ps": 2600,
+      "geometries": 2,
+      "fixture_sha256": "d3a4d9810c08bff872cbcf77d35c3bfb270efbc4dcadcc5d364f50b8f1f2d940",
+      "stock": {
+        "seconds": 4.941914932000145,
+        "exit_code": 0,
+        "vectors": 17,
+        "points": 544,
+        "waveform_sha256": "62014631ab8b61547d4b5c82a3cbb2a9166835dc0f5e63c88d1a10431c0ded53",
+        "measures": {
+          "y1": 1.546728406033383,
+          "y2": 1.267905913790808,
+          "y3": 1.221074615832928,
+          "y4": 1.386897065025718,
+          "y5": 1.558581291493485
+        }
+      },
+      "staged": {
+        "seconds": 0.036994864999996935,
+        "exit_code": 0,
+        "vectors": 17,
+        "points": 544,
+        "waveform_sha256": "62014631ab8b61547d4b5c82a3cbb2a9166835dc0f5e63c88d1a10431c0ded53",
+        "measures": {
+          "y1": 1.546728406033383,
+          "y2": 1.267905913790808,
+          "y3": 1.221074615832928,
+          "y4": 1.386897065025718,
+          "y5": 1.558581291493485
+        }
+      },
+      "probe_stage_s": 0.05490862599981483,
+      "equal": true,
+      "candidate_s": 0.09190349099981177,
+      "ratio": 53.772874982630064
+    }
+  ],
+  "summary": {
+    "planned_pairs": 36,
+    "cases": 18,
+    "pairs": 36,
+    "matched": 36,
+    "failed": 0,
+    "fp64_values": 1153904,
+    "measures": 180,
+    "stock_s": {
+      "min": 4.706447726999613,
+      "median": 5.49884612049982,
+      "p95": 7.109238925999762,
+      "max": 8.03229922599985,
+      "sum": 202.57959466599868
+    },
+    "probe_stage_s": {
+      "min": 0.042959653999787406,
+      "median": 0.09871762149987262,
+      "p95": 0.18321693400002914,
+      "max": 0.2839596139997411,
+      "sum": 3.8547310579983787
+    },
+    "staged_process_s": {
+      "min": 0.02028932600023836,
+      "median": 0.048980169000060414,
+      "p95": 0.19707568800004083,
+      "max": 0.38316926199968293,
+      "sum": 2.8302658269999483
+    },
+    "candidate_s": {
+      "min": 0.06324898000002577,
+      "median": 0.1548398359998373,
+      "p95": 0.48103530199978195,
+      "max": 0.5374679209994611,
+      "sum": 6.684996884998327
+    },
+    "ratio": {
+      "min": 10.381693818347076,
+      "median": 35.97650891582346,
+      "p95": 71.96207993442049,
+      "max": 90.99183858771346
+    },
+    "ratio_of_sums": 30.303618408649324,
+    "stock_first_ratio": 30.337407467425894,
+    "staged_first_ratio": 30.273221339144847,
+    "reproducible_cases": 18
+  }
+}

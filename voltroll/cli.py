@@ -13,6 +13,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from .cache import Cache, deck_key, digest, physical_key, slots, write_json
+from .pivot import with_pivot
 from .xyce import expected_names, measurements, normalize_temperature
 
 # A solver may emit measurements before aborting a later step. Xyce also
@@ -110,6 +111,11 @@ def parser():
         action="store_true",
         help="experimental ngspice specialization of eligible V3 PEX decks",
     )
+    g.add_argument(
+        "--klu-pivot",
+        action="store_true",
+        help="experimental PIVREL=0.1 for eligible ngspice transients",
+    )
     return root
 
 
@@ -127,11 +133,14 @@ class Replay:
             "accepted": 0,
             "fallback": 0,
             "rejected": 0,
+            "pivot_applied": 0,
+            "pivot_bypassed": 0,
             "model_bins_selected": 0,
             "model_bins_bypassed": 0,
         }
         self.config = {
             "engine": args.engine,
+            "klu_pivot": args.klu_pivot,
             "model_bins": args.model_bins,
             "threads": args.threads,
             "slots": args.slots,
@@ -252,6 +261,22 @@ class Replay:
                         )
                         self.totals[key] += 1
                     self.log("model_bins", stage_start, selected=selected)
+                if self.args.klu_pivot and not dc:
+                    before_pivot = tb_path.read_text()
+                    stage_start = time.monotonic()
+                    try:
+                        modified = with_pivot(before_pivot)
+                    except ValueError:
+                        applied = False
+                    else:
+                        with (work_dir / "before-pivot.cir").open("x") as saved:
+                            saved.write(before_pivot)
+                        tb_path.write_text(modified)
+                        applied = True
+                    with self.lock:
+                        key = "pivot_applied" if applied else "pivot_bypassed"
+                        self.totals[key] += 1
+                    self.log("klu_pivot", stage_start, applied=applied)
                 rc, output = self.simulate(tb_path, work_dir, timeout_s)
             # Preserve raw data only in the private run. Never write it to the shared trace.
             (work_dir / "solver.log").write_text(output)
@@ -342,6 +367,8 @@ def grade(args):
         raise ValueError("plugin experiments require fresh measurements")
     if args.model_bins and (args.cache or args.engine != "ngspice"):
         raise ValueError("model bins require a fresh ngspice replay")
+    if args.klu_pivot and (args.cache or args.engine != "ngspice"):
+        raise ValueError("KLU pivot experiments require a fresh ngspice replay")
     if args.threads > 96 or (args.engine == "xyce" and args.threads != 1):
         raise ValueError("use 1..96 ngspice threads or one Xyce rank")
     cpu, gib = limits()
@@ -385,6 +412,7 @@ def grade(args):
                 or args.plugin
                 or args.cache
                 or args.model_bins
+                or args.klu_pivot
                 or args.engine == "xyce"
             ),
         )

@@ -13,6 +13,7 @@ from pathlib import Path
 
 from .bins import _INIT, _raw
 from .cli import checked_values, positive
+from .pivot import with_pivot
 from .specialize import _INCLUDE, specialize
 from .xyce import expected_names
 
@@ -86,7 +87,7 @@ def _trial(text, directory, timeout):
     return {"wall_s": wall, **usage}, raw, checked_values(text, log)
 
 
-def profile(deck, output, pairs=1, timeout=900):
+def profile(deck, output, pairs=1, timeout=900, *, klu_pivot=False):
     text = deck.read_text()
     if min(pairs, timeout) < 1 or not text.rstrip().lower().endswith("\n.end"):
         raise ValueError("need a complete transient, positive pair count and timeout")
@@ -96,6 +97,8 @@ def profile(deck, output, pairs=1, timeout=900):
     start = time.perf_counter()
     trial = specialize(text, output / "models")
     probe = time.perf_counter() - start
+    if klu_pivot:
+        text, trial = with_pivot(text), with_pivot(trial)
     pex = Path(_INCLUDE.findall(text)[0])
     digest = hashlib.sha256(pex.read_bytes()).hexdigest()
     results = []
@@ -117,6 +120,7 @@ def profile(deck, output, pairs=1, timeout=900):
         for name in ("stock", "selected")
     }
     report = dict(
+        klu_pivot=klu_pivot,
         measurements=len(values),
         pex_sha256=digest,
         deck_sha256=hashlib.sha256(text.encode()).hexdigest(),
@@ -140,8 +144,13 @@ def main():
     parser.add_argument(
         "--timeout", type=positive, default=900, help="per process, seconds"
     )
+    parser.add_argument(
+        "--klu-pivot", action="store_true", help="use PIVREL=0.1 on both arms"
+    )
     args = parser.parse_args()
-    report = profile(args.deck, args.out, args.pairs, args.timeout)
+    report = profile(
+        args.deck, args.out, args.pairs, args.timeout, klu_pivot=args.klu_pivot
+    )
     print(json.dumps(report, indent=2))
 
 

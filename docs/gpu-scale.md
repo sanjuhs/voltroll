@@ -51,3 +51,26 @@ All non-SRAM experiments check full outputs against CPU controls. Use `--cases g
 | LVS | Compare every sorted device and net colour after six refinement rounds over parsed MOS graphs with 256, 4,096 and 32,768 cells. The CPU signature must also distinguish a rewired gate. Equal signatures alone cannot prove LVS. |
 
 Geometry and HPWL retain their standalone protocol of one CPU reference and one first plus five further CUDA calls. Antenna, PEX and LVS use one untimed check followed by `--repeats` paired trials, alternating which backend runs first. An antenna trial includes CUDA input upload and allocations. An LVS trial includes host sorting. For overall rollout latency, include tool loading, generation, physical checks, model evaluation and all required signoff runs separately.
+
+## Measured sweep
+
+[Full observations](../benchmarks/gpu-scale.json) · [Runner revision](https://github.com/sanjuhs/voltroll/tree/c19b0b7f760ba1dfadc640a0b7f5cab8026e06a2)
+
+One NVIDIA A100 SXM4 80 GB ran the six groups in 36.17 seconds, including CPU comparisons. This covers the scale group of the runner. A separate matrix experiment on the same job stopped because the library rejected an unsupported matching option. Its independent follow-up is described in [the batch report](gpu-batch.md).
+
+![Median latency by batch size on the same A100 host](scale.png)
+
+| Independent cells | CUDA call | CUDA kernel | Cells per second |
+|---:|---:|---:|---:|
+| 1 | 15.06 ms | 14.86 ms | 66 |
+| 4,096 | 15.79 ms | 14.93 ms | 259,365 |
+| 16,384 | 26.67 ms | 23.72 ms | 614,429 |
+| 65,536 | 58.42 ms | 43.61 ms | 1,121,832 |
+| 262,144 | 209.62 ms | 156.61 ms | 1,250,573 |
+| 1,048,576 | 844.22 ms | 615.85 ms | 1,242,063 |
+
+Every three-repeat CUDA series gave identical stored samples. Across all 21 batch sizes, 16,383 CPU control lanes matched exactly and 21 ngspice Level 1 checks agreed on sampled logic. Their largest sampled voltage error was 44.63 nV. At 4,096 lanes the CPU median was 727.87 ms, for 46.09× in this sweep. A separate [five-repeat run](gpu-suite.md) found 46.60×. The million-lane result measures throughput after warm-up. It has no full-sized CPU timing, no coupled wires, and no SKY130 BSIM4 model.
+
+For the largest geometry case, a warm CUDA query took 2.15 ms after 88.94 ms of CPU indexing for 262,144 rectangles. A KLayout isolated spacing query on the constructed pairs took 2,590 ms. The 58,764 pair count agreed. Neither measurement includes a full DRC ruleset. At the largest PEX size the complete operation took 164 ms on CUDA vs 167 ms on CPU, even though the isolated star transform ran 4.7× faster. The distinction between calculation and complete operation matters to rollout latency.
+
+Use a fresh [CUDA worker](benchmarks.md#reproduction) and run `bash scripts/gpu-large.sh` for the scale experiment and the separate checked linear-system benchmark. To rerun only the linear-system benchmark on a fresh worker, set `BATCH_ONLY=1`. The standalone scale command above avoids the matrix capture entirely. To regenerate the figure from the recorded measurements, install Matplotlib and run `python scripts/plot_scale.py`.

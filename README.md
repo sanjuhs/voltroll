@@ -1,20 +1,30 @@
 # VoltRoll
 
-VoltRoll is an experimental open-source toolkit for faster SKY130A circuit simulation and repeated verification. It includes a native GPU solver interface for ngspice 47 and Xyce 7.10, a standalone CUDA/OpenCL 6T simulator, and tools for measuring private MacroGen V3 replays. The reference path uses a complete extracted circuit and stock ngspice.
+Open-source experiments for faster SKY130A simulation and chip verification. VoltRoll adds checked CUDA sparse solves to ngspice 47 and Xyce 7.10, runs independent 6T transients on CUDA or OpenCL, and accelerates specific layout and connectivity calculations. It also includes CPU optimizations and a private replay adapter.
 
-**For a fresh SKY130A transient, start with the model selection experiment.** On the short cases below, reducing the work done during model loading helped more than transferring each Newton system to a GPU. Full SRAM PVT plus Monte Carlo latency remains unmeasured with VoltRoll.
+**For an extracted SKY130A deck, start with CPU KLU and verified model selection.** For a large population of independent simplified cells, start with the CUDA simulator. The integrated GPU solver took longer on our complete 2,496-FET BSIM4 test. Full MacroGen V3 signoff in seconds remains unproven.
 
-| Experiment | Reference | Trial | What was checked |
-| --- | ---: | ---: | --- |
-| 2,496-FET SKY130A SS, 60 ps, CPU model selection | 33.71 s | **7.89 s** | All 1,179,765 saved FP64 values identical |
-| 178-FET extracted 4 × 2 SRAM SS, 4 ns, CPU model selection | 25.43 s | **15.19 s** | All 552,410 saved values identical. Longer trials timed out |
-| 1,236-FET extracted ROM TT, 21 ns, CPU model selection | 23.73 s | **12.84 s** | All 1,832,400 saved values identical |
-| 2,496-FET SKY130A SS, 60 ps, GPU linear solver | 13.38 s | 16.84 s | A100 slower, five residual checks triggered CPU fallback |
-| 2,048 independent Level 1 SRAM cells, 12 cycles, warm | 540 ms | **15.43 ms** | CPU OpenCL and A100 CUDA on different hosts. Checked 32 lanes against Level 1 ngspice |
+## Results at a glance
 
-[Methods, timings and limits](docs/benchmarks.md) · [A100 results](benchmarks/a100.json) · [Simulator alternatives](docs/alternatives.md)
+| Workload | Control | Trial | What was verified |
+|---|---:|---:|---|
+| [16 × 16 extracted core](docs/cores.md), 12 operations, one mismatch vector | 51.91 s | **31.95 s** | Same pivot policy, including model preparation. All 8,886,150 saved values and 576 measurements identical. |
+| [16 × 8 extracted core](docs/cores.md), single write, eight mismatch vectors | 27.39 s | **2.61 s** | Medians with a changed pivot threshold and model selection. Same written bits, sampled voltages changed by up to 0.233 mV. |
+| [32 × 32 synthetic array](docs/rows.md), 6,144 FETs, 60 ps | 81.61 s | **19.48 s** | Linear-time initialization, 2,903,445 saved values identical. Requires many prescribed nodes. |
+| [Six small circuit families](docs/spice-suite.md), 36 SKY130A pairs | 202.58 s | **6.685 s** | Total process and selector time. All plots identical. Model startup dominates here. |
+| [2,496-FET SKY130A transient](docs/gpu-suite.md), 60 ps | 14.10 s | 16.81 s | cuDSS vs KLU, five rejected GPU solves recovered on CPU. |
+| [Eight 64 × 64 SKY130A Newton systems](docs/gpu-batch.md), warm | 665.60 ms | **355.62 ms** | Grouped cuDSS vs one CPU KLU thread. Setup took another 10.11 s. Isolated solves only. |
+| [4,096 independent cells](docs/gpu-suite.md), 12 cycles, warm | 778.43 ms | **16.70 ms** | Same-worker OpenCL vs CUDA, Level 1, five repeats, identical samples. |
 
-Each row is a separate experiment. The two 2,496-FET rows use different machines and output modes. The array fixture lacks macro peripherals. The isolated-cell simulator uses simplified physics. **There is no demonstrated 1,000× full-macro speedup.**
+Each row is a different experiment. The extracted cores use external drivers and omit the compiler's periphery. The single-write observations do not establish the latency of the 12-operation case. The tests cover [larger arrays up to 24,576 BSIM4 transistors](docs/lookup.md), [batches of eight actual Newton matrices](docs/gpu-batch.md) and [independent lanes up to 1,048,576](docs/gpu-scale.md).
+
+![Independent Level 1 cell timings by batch size](docs/scale.png)
+
+The [32 × 32 extracted layout](docs/cores.md#what-happened-at-32--32) passed physical checks. Its transient stalled at about 5.48 ps. The [capacitor audit](docs/pex.md#check-the-sign-of-the-explicit-capacitor-network) flagged 32 negative word-line diagonals. The successful synthetic 32 × 32 case above uses different wiring.
+
+At the largest batch the A100 took **844 ms** for 1,048,576 independent trajectories. CPU controls covered 1,024 of those lanes. That throughput cannot be used to predict the latency of one coupled SRAM.
+
+[Hardware and tool inventory](docs/benchmarks.md#worker-sizing-and-tool-inventory) · [Alternative simulators](docs/alternatives.md) · [Raw benchmark records](benchmarks) · [GPU verification results](docs/gpu-suite.md)
 
 ## Try it on Linux
 
@@ -50,6 +60,8 @@ Use [`voltroll.profile`](docs/bins.md) on a trusted, flattened RC-PEX transient 
 python -m voltroll.profile "$EXTRACTED_DECK" --out runs/pex-pair --pairs 2
 ```
 
+For a convergence experiment on an eligible deck, add `--klu-pivot` to `voltroll.profile`. Both control and selected libraries then use PIVREL=0.1. Compare separately with your original policy. See [accuracy and failure cases](docs/cores.md). Optional ngspice builds `rows` and `indexed` address [initialization](docs/rows.md) and [model lookup](docs/lookup.md). Keep them in separate install prefixes.
+
 ### 2. Run the GPU experiments
 
 * **Real BSIM4.** Build [ngspice with the cuDSS hook](native/README.md) or the [Xyce hook](docs/xyce.md). Device models, transient control and sparse assembly remain on the host. The CUDA backend factors and solves eligible real Newton systems in FP64. A failed residual check returns the solve to the host. See [how to reproduce the GPU tests](docs/benchmarks.md).
@@ -79,7 +91,8 @@ Read `result.json` for the design verdict and `timings.jsonl` for stage and queu
 
 * [Batch scheduling and stage cache](docs/batch.md) bound solver concurrency across rollouts. `--speculative-mc` overlaps independent SRAM PVT and Monte Carlo runs. SRAM operations within one run stay sequential. ROM/ADC chunking can change state history and is disabled by default.
 * [Gate-offset elimination](docs/constraints.md) preserves ideal voltage constraints algebraically. [Factor reuse](docs/refine.md) tries residual-checked corrections before another sparse factorization.
-* [Geometry preflight](docs/geometry.md) and [passive RC reduction](docs/pex.md) are optional experiments. Existing physical checks stay authoritative.
+* [Geometry](docs/geometry.md), [antenna ratios](docs/antenna.md), [MOS connectivity](docs/lvs.md), [passive RC reduction and capacitor checks](docs/pex.md) and [placement scoring](docs/hpwl.md) have separate contracts. Keep Magic, KLayout, Netgen, [Yosys and OpenROAD](docs/digital.md) for their complete checks.
+* The opt-in `--klu-pivot` applies only to eligible fresh ngspice transients. Review `pivot_applied` and `pivot_bypassed` and keep an independent reference. It can change measured values.
 * [Worker sizing and tool inventory](docs/benchmarks.md#worker-sizing-and-tool-inventory) cover CPU and GPU resources.
 
 ## Tests and licensing

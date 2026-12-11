@@ -3,10 +3,10 @@
 # libtool, bison, flex, and Python 3 (for the optional hook).
 # Example: JOBS=4 scripts/build-ngspice.sh hook "$PWD/build/ngspice-hook"
 set -euo pipefail
-usage() { echo "usage: $0 [stock|hook|rows|hook-rows] [PREFIX]" >&2; exit 2; }
+usage() { echo "usage: $0 [stock|hook|rows|hook-rows|indexed] [PREFIX]" >&2; exit 2; }
 (( $# <= 2 )) || usage
 mode=${1:-stock}
-case "$mode" in stock|hook|rows|hook-rows) ;; *) usage ;; esac
+case "$mode" in stock|hook|rows|hook-rows|indexed) ;; *) usage ;; esac
 jobs=${JOBS:-4}
 [[ "$jobs" =~ ^[1-9][0-9]*$ ]] || usage
 project=$(cd -- "$(dirname -- "$0")/.." && pwd)
@@ -22,7 +22,10 @@ echo "ngspice source will be retained in $src"
 git clone --depth 1 --branch ngspice-47 https://github.com/ngspice/ngspice.git "$src"
 cd -- "$src"
 test "$(git rev-parse HEAD)" = a80f6e3e95d51534905b1f23410a951802666656
-if [[ "$mode" == rows || "$mode" == hook-rows ]]; then
+if [[ "$mode" == indexed ]]; then
+    python3 "$project/native/patch_lookup.py" "$src"
+fi
+if [[ "$mode" == rows || "$mode" == hook-rows || "$mode" == indexed ]]; then
     python3 "$project/native/patch_rows.py" "$src"
 fi
 if [[ "$mode" == hook || "$mode" == hook-rows ]]; then

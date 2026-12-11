@@ -22,7 +22,7 @@ The larger [electrical fixture](../scripts/mismatch_example.py) couples 26 × 16
 
 All fallbacks above resulted from the residual check and are included in the times. Both SKY130A comparisons checked 14,564 signal vectors across 81 accepted samples, with an additional time vector. [The checker](../scripts/check_constraints.py) validates variable names, completion, the time grid to 10⁻²² s and signals to 10⁻¹¹ absolute plus 10⁻⁸ relative. The maximum combines voltages in volts and branch currents in amperes. These waveform checks are independent of the grade. In the script's output `folded` is the plugin arm, which only includes gate elimination when `fold.so` is selected.
 
-The standard GPU plugin was **26% slower** than the paired KLU control on SKY130A. It keeps symbolic analysis on device but moves matrix values, right-hand side and solution at each eligible Newton iteration. It still pays for model evaluation, assembly and time control on CPU. The later optional [GPU factor reuse](../native/README.md#optional-gpu-reuse-experiment) build has no GPU timing yet.
+The standard GPU plugin was **26% slower** than the paired KLU control on SKY130A. It keeps symbolic analysis on device but moves matrix values, right-hand side and solution at each eligible Newton iteration. It still pays for model evaluation, assembly and time control on CPU. The [next A100 experiment](gpu-suite.md) also tested factor reuse, which ran slower than KLU.
 
 ### Isolated cell CUDA kernel
 
@@ -47,7 +47,7 @@ python3 -m venv .venv
 bash scripts/gpu-smoke.sh
 ```
 
-To include the extra, unmeasured factor-reuse variant in a new experiment, use `TEST_REUSE=1 bash scripts/gpu-smoke.sh` in a fresh checkout. All public cases use generated inputs. No private deck is needed.
+To include the extra factor-reuse variant in a new experiment, use `TEST_REUSE=1 bash scripts/gpu-smoke.sh` in a fresh checkout. All public cases use generated inputs. No private deck is needed.
 
 ## CPU model loading and replay
 
