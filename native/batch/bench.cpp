@@ -32,6 +32,7 @@
 #include <cstdio>
 #include <fstream>
 #include <limits>
+#include <memory>
 #include <string>
 #include <klu.h>
 #ifndef VR_BATCH_CPU_ONLY
@@ -144,7 +145,7 @@ struct Klu {
     }
     Klu(const Klu &) = delete;
 
-    void solve(const Sample &s, double *x, bool force_fresh = false) {
+    void factor(const Sample &s, bool force_fresh) {
         // These three arrays are read-only in KLU's non-const C API.
         auto ax = const_cast<double *>(s.a.data());
         if (numeric && (force_fresh ||
@@ -155,6 +156,10 @@ struct Klu {
             require(numeric && options.status == KLU_OK && options.numerical_rank == s.n,
                     "KLU singular or factorization failure");
         }
+    }
+
+    void solve(const Sample &s, double *x, bool force_fresh = false) {
+        factor(s, force_fresh);
         std::copy(s.b.begin(), s.b.end(), x);
         require(klu_solve(symbolic, numeric, s.n, 1, x, &options) &&
                 options.status == KLU_OK, "KLU solve failed");
@@ -240,6 +245,22 @@ struct Layout {
         }
         rows.push_back(int(slots.size()));
     }
+    // One large CSR with no coupling between independent systems. Values
+    // are still packed in the exact same matrix-major order as UBATCH.
+    void block(int count, vector<int> &rp, vector<int> &ci) const {
+        const int n = int(order.size()), nz = int(slots.size());
+        require((10LL*n+nz)*count < std::numeric_limits<int>::max(),
+                "block matrix too large for cuDSS matching");
+        rp.resize(size_t(count)*n+1);
+        ci.resize(size_t(count)*nz);
+        for (int k = 0; k < count; ++k) {
+            for (int row = 0; row < n; ++row)
+                rp[k*n+row] = rows[row] + k*nz;
+            for (int t = 0; t < nz; ++t)
+                ci[k*nz+t] = cols[t] + k*n;
+        }
+        rp.back() = count*nz;
+    }
     void reorder(const double *src, double *dst) const {
         for (size_t i = 0; i < order.size(); ++i) dst[i] = src[order[i]];
     }
@@ -269,7 +290,7 @@ template<class T> struct Device {
 };
 
 struct Gpu {
-    int count, n, nz;
+    int count, n, nz, mode, blocks;
     const Layout &pattern;
     Device<int> rows, cols;
     Device<double> values, rhs, solution;
@@ -282,8 +303,14 @@ struct Gpu {
     double worst = 0, delta = 0;
     int corrections = 0;
 
-    Gpu(int batch, const Sample &sample, const Layout &p)
-        : count(batch), n(sample.n), nz(sample.nz), pattern(p), rows(n+1), cols(nz),
+    int klu_corrections = 0;
+    double initial_peak = 0;
+    std::unique_ptr<Klu> repair;
+
+    Gpu(int batch, const Sample &sample, const Layout &p, int config_mode)
+        : count(batch), n(sample.n), nz(sample.nz), mode(config_mode),
+          blocks(mode >= 3 ? count : 1), pattern(p),
+          rows(size_t(n)*blocks+1), cols(size_t(nz)*blocks),
           values(size_t(nz)*count), rhs(size_t(n)*count), solution(size_t(n)*count),
           packed(size_t(nz)*count), host_rhs(size_t(n)*count), result(host_rhs.size()),
           r(host_rhs.size()), scale(n), correction(host_rhs.size()) {}
@@ -316,24 +343,37 @@ struct Gpu {
         rhs.put(host_rhs.data());
     }
 
-    void setup(const vector<Sample> &samples, bool strict) {
-        rows.put(pattern.rows.data());
-        cols.put(pattern.cols.data());
+    void setup(const vector<Sample> &samples) {
+        vector<int> rp, ci;
+        pattern.block(blocks, rp, ci);
+        rows.put(rp.data());
+        cols.put(ci.data());
+        const int dim = n*blocks;
+        if (mode == 4) repair = std::make_unique<Klu>(samples[0]);
         upload(samples, 0);
         check(cudssCreate(&handle));
         check(cudssConfigCreate(&config));
         check(cudssDataCreate(handle, &data));
         int yes = 1;
         double epsilon = 0;
-        // One CSR pattern. The value and dense buffers are matrix-major.
-        // UBATCH_INDEX remains -1, so each phase processes all members.
-        check(cudssConfigSet(config, CUDSS_CONFIG_UBATCH_SIZE, &count, sizeof(count)));
-        check(cudssConfigSet(config, CUDSS_CONFIG_DETERMINISTIC_MODE, &yes, sizeof(yes)));
-        if (strict) check(cudssConfigSet(config, CUDSS_CONFIG_PIVOT_EPSILON, &epsilon, sizeof(epsilon)));
-        check(cudssMatrixCreateCsr(&a, n, n, nz, rows.ptr, nullptr, cols.ptr, values.ptr,
+        if (mode < 3) {
+            check(cudssConfigSet(config, CUDSS_CONFIG_UBATCH_SIZE, &count, sizeof(count)));
+        } else if (mode == 5) {
+            // Global pivoting is incompatible with deterministic mode
+            // and with matching. The matrix is a single general CSR.
+            cudssAlgType_t alg = CUDSS_ALG_1;
+            check(cudssConfigSet(config, CUDSS_CONFIG_REORDERING_ALG, &alg, sizeof(alg)));
+        } else {
+            check(cudssConfigSet(config, CUDSS_CONFIG_USE_MATCHING, &yes, sizeof(yes)));
+        }
+        if (mode != 5)
+            check(cudssConfigSet(config, CUDSS_CONFIG_DETERMINISTIC_MODE, &yes, sizeof(yes)));
+        if (mode == 0 || mode >= 3)
+            check(cudssConfigSet(config, CUDSS_CONFIG_PIVOT_EPSILON, &epsilon, sizeof(epsilon)));
+        check(cudssMatrixCreateCsr(&a, dim, dim, nz*blocks, rows.ptr, nullptr, cols.ptr, values.ptr,
             CUDA_R_32I, CUDA_R_64F, CUDSS_MTYPE_GENERAL, CUDSS_MVIEW_FULL, CUDSS_BASE_ZERO));
-        check(cudssMatrixCreateDn(&b, n, 1, n, rhs.ptr, CUDA_R_64F, CUDSS_LAYOUT_COL_MAJOR));
-        check(cudssMatrixCreateDn(&x, n, 1, n, solution.ptr, CUDA_R_64F, CUDSS_LAYOUT_COL_MAJOR));
+        check(cudssMatrixCreateDn(&b, dim, 1, dim, rhs.ptr, CUDA_R_64F, CUDSS_LAYOUT_COL_MAJOR));
+        check(cudssMatrixCreateDn(&x, dim, 1, dim, solution.ptr, CUDA_R_64F, CUDSS_LAYOUT_COL_MAJOR));
         phase(CUDSS_PHASE_ANALYSIS);
     }
 
@@ -343,30 +383,65 @@ struct Gpu {
         factored = true;
         phase(CUDSS_PHASE_SOLVE);
         solution.get(result.data());
+        double first_peak = 0;
+        const int limit = repair ? 3 : 6;
         for (int attempt = 0; ; ++attempt) {
             double peak = 0;
+            int worst_lane = 0;
             for (int k = 0; k < count; ++k) {
                 size_t off = size_t(k)*n;
-                peak = std::max(peak, residual(samples[(first+k) % samples.size()],
-                    result.data()+off, r.data()+off, scale.data()));
+                const double score = residual(samples[(first+k) % samples.size()],
+                    result.data()+off, r.data()+off, scale.data());
+                if (score > peak) { peak = score; worst_lane = k; }
+            }
+            if (!attempt) {
+                first_peak = peak;
+                initial_peak = std::max(initial_peak, peak);
             }
             if (peak <= 1) { worst = std::max(worst, peak); break; }
-            require(attempt < 2, "cuDSS residual failure after two corrections");
-            for (int k = 0; k < count; ++k) {
-                const size_t off = size_t(k)*n;
-                pattern.reorder(r.data()+off, host_rhs.data()+off);
+            if (attempt >= limit) {
+                char message[240];
+                std::snprintf(message, sizeof(message),
+                    "residual count=%d first=%d lane=%d initial=%g peak=%g corrections=%d cpu=%d",
+                    count, first, worst_lane, first_peak, peak, attempt, int(bool(repair)));
+                throw runtime_error(message);
             }
-            rhs.put(host_rhs.data());
-            phase(CUDSS_PHASE_SOLVE);
-            solution.get(correction.data());
+            if (repair) {
+                // Explicit hybrid control. Use actual current coefficients
+                // and b-Ax. Neither the KLU oracle nor its factors are used.
+                for (int k = 0; k < count; ++k) {
+                    const auto &member = samples[(first+k) % samples.size()];
+                    const size_t off = size_t(k)*n;
+                    repair->factor(member, true);
+                    std::copy_n(r.data()+off, n, correction.data()+off);
+                    require(klu_solve(repair->symbolic, repair->numeric, n, 1,
+                                     correction.data()+off, &repair->options) &&
+                            repair->options.status == KLU_OK, "hybrid KLU solve failed");
+                    ++klu_corrections;
+                }
+            } else {
+                for (int k = 0; k < count; ++k) {
+                    const size_t off = size_t(k)*n;
+                    pattern.reorder(r.data()+off, host_rhs.data()+off);
+                }
+                rhs.put(host_rhs.data());
+                phase(CUDSS_PHASE_SOLVE);
+                solution.get(correction.data());
+                ++corrections;
+            }
             for (size_t j = 0; j < result.size(); ++j) result[j] += correction[j];
-            ++corrections;
         }
         for (int k = 0; k < count; ++k) {
             const double *ref = oracle.data() + ((first+k) % samples.size()) * n;
             for (int j = 0; j < n; ++j) {
                 double error = std::abs(result[size_t(k)*n+j] - ref[j]);
-                require(error <= 1e-10 + 1e-8 * std::abs(ref[j]), "cuDSS mismatch with KLU");
+                if (error > 1e-10 + 1e-8 * std::abs(ref[j])) {
+                    char message[240];
+                    std::snprintf(message, sizeof(message),
+                        "KLU mismatch count=%d first=%d lane=%d j=%d err=%g reference=%g",
+                        count, first, k, j, error, ref[j]);
+                    throw runtime_error(message);
+                }
                 delta = std::max(delta, error);
             }
         }
@@ -432,21 +507,21 @@ int run(int argc, char **argv) {
     check(cudaGetDevice(&id));
     check(cudaGetDeviceProperties(&prop, id));
     check(cudaFree(nullptr));
-    for (int mode = 0; mode < 3; ++mode) try {
+    for (int mode : {3, 5, 0, 1, 2, 4}) try {
     // Retry the full comparison with fresh handles, never individual lanes.
     cpu_times.clear();
     reference.corrections = 0;
     cpu(0);
     auto start = Clock::now();
-    Layout layout(s, pattern, mode != 2);
+    Layout layout(s, pattern, mode < 2);
     const double layout_ms = ms(start);
     start = Clock::now();
-    Gpu serial(1, s, layout);
-    serial.setup(samples, mode == 0);
+    Gpu serial(1, s, layout, mode);
+    serial.setup(samples);
     const double serial_setup = ms(start);
     start = Clock::now();
-    Gpu grouped(batch, s, layout);
-    grouped.setup(samples, mode == 0);
+    Gpu grouped(batch, s, layout, mode);
+    grouped.setup(samples);
     const double batch_setup = ms(start);
     Values serial_times, batch_times;
     auto gpu = [&](Gpu &engine, int offset) {
@@ -460,21 +535,27 @@ int run(int argc, char **argv) {
 #else
     // Exercise permutation, RHS packing and original-equation equivalence
     // without a GPU. No substitute GPU timings are reported.
-    Layout layout(s, pattern, true);
+    for (bool exchange : {false, true}) {
+    Layout layout(s, pattern, exchange);
+    vector<int> rp, ci;
+    layout.block(batch, rp, ci);
     Values b(s.n);
     for (int k = 0; k < batch; ++k) {
         const auto &member = samples[k];
         layout.reorder(member.b.data(), b.data());
         for (int row = 0; row < s.n; ++row) {
             double v = b[row], scale = std::abs(v);
-            for (int t = layout.rows[row]; t < layout.rows[row+1]; ++t) {
-                double term = member.a[layout.slots[t]] * oracle[size_t(k)*s.n+layout.cols[t]];
+            const int i = k*s.n+row;
+            for (int t = rp[i]; t < rp[i+1]; ++t) {
+                require(ci[t]/s.n == k, "coupled CSR blocks");
+                double term = member.a[layout.slots[t-k*s.nz]] * oracle[ci[t]];
                 v -= term;
                 scale += std::abs(term);
             }
             require(std::isfinite(v) && std::abs(v) <= 1e-16 + 1e-10*scale,
                     "row permutation changed equations");
         }
+    }
     }
 #endif
     // Rotate inputs each round to change each lane's matrix and RHS. Rotate
@@ -490,7 +571,7 @@ int run(int argc, char **argv) {
             }
         }
     }
-    std::printf("{\"benchmark\":\"sky130_6t_ubatch_fp64\",\"systems\":%d,\"n\":%d,"
+    std::printf("{\"benchmark\":\"sky130_6t_batch_fp64\",\"systems\":%d,\"n\":%d,"
                 "\"nnz\":%d,\"repeats\":%d,\"negative_controls\":5,\"klu_ms\":%.6g,"
                 "\"klu_residual_ratio\":%.6g", batch, s.n, s.nz, repeats, median(cpu_times),
                 reference.worst);
@@ -498,6 +579,12 @@ int run(int argc, char **argv) {
 #ifdef VR_BATCH_CPU_ONLY
     std::printf(",\"cuda\":false");
 #else
+    std::printf(",\"packing\":\"%s\",\"hybrid\":%s,"
+                "\"serial_klu_corrections\":%d,\"batch_klu_corrections\":%d,"
+                "\"serial_initial_ratio\":%.6g,\"batch_initial_ratio\":%.6g",
+                mode >= 3 ? "block_diagonal" : "uniform", mode == 4 ? "true" : "false",
+                serial.klu_corrections, grouped.klu_corrections,
+                serial.initial_peak, grouped.initial_peak);
     std::printf(",\"mode\":%d,\"row_swaps\":%d,\"layout_ms\":%.6g", mode, layout.swaps, layout_ms);
     std::printf(",\"cuda\":true,\"gpu\":\"%s\",\"serial_setup_ms\":%.6g,"
                 "\"batch_setup_ms\":%.6g,\"serial_ms\":%.6g,\"batch_ms\":%.6g,"
@@ -513,7 +600,7 @@ int run(int argc, char **argv) {
 #ifndef VR_BATCH_CPU_ONLY
     } catch (const runtime_error &e) {
         std::fprintf(stderr, "cuDSS mode=%d refused: %s\n", mode, e.what());
-        if (mode == 2) throw;
+        if (mode == 4) throw;
     }
     throw runtime_error("no checked batch configuration");
 #endif
