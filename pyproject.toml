@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "voltroll"
+version = "0.1.0"
+description = "Parallel EDA replay and experimental GPU sparse solves"
+requires-python = ">=3.10"
+readme = "README.md"
+license = {file = "LICENSE"}
+dependencies = []
+
+[project.optional-dependencies]
+gpu = ["numpy>=1.24", "pyopencl>=2024.1", "scipy>=1.10", "klayout>=0.29"]
+test = ["pytest>=8", "numpy>=1.24", "scipy>=1.10", "klayout>=0.29"]
+opencl-cpu = ["pyopencl>=2024.1", "pocl-binary-distribution>=6"]
+
+[project.scripts]
+voltroll = "voltroll.cli:main"
+
+[tool.setuptools]
+packages = ["voltroll"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
