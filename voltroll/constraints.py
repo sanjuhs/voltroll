@@ -148,7 +148,11 @@ class ConstraintPlan:
         self.backend = backend
         self.device = "NumPy"
         if backend != "numpy":
-            self.compute = _OpenCL(self, backend, unit + 1)
+            self.compute = (
+                _CUDA(self, unit + 1)
+                if backend == "cuda"
+                else _OpenCL(self, backend, unit + 1)
+            )
             self.device = self.compute.device
         else:
             self.compute = lambda data: np.stack(
@@ -160,8 +164,8 @@ class ConstraintPlan:
                 ]
             )
 
-    def assemble_many(self, systems):
-        """Independent (A,b) pairs of identical structure -> reduced CSC pairs."""
+    def pack(self, systems):
+        """Validate and pack fixed-pattern systems into contiguous [A.data, b, 1] rows."""
         if not systems:
             raise ValueError("empty batch")
         data = np.empty((len(systems), len(self.indices) + self.n + 1))
@@ -176,7 +180,11 @@ class ConstraintPlan:
             out[: a.nnz] = a.data
             out[a.nnz : -1] = _vector(b, self.n)
             out[-1] = 1
-        values = self.compute(data)
+        return data
+
+    def assemble_many(self, systems):
+        """Independent (A,b) pairs of identical structure -> reduced CSC pairs."""
+        values = self.compute(self.pack(systems))
         if not np.isfinite(values).all():
             raise ArithmeticError("non-finite reduced system")
         return [
@@ -243,10 +251,102 @@ __kernel void fold(__global const int *ptr, __global const int *lhs,
 """
 
 
+def _gather_maps(plan, width):
+    if max(width, plan.size, len(plan.dst)) > np.iinfo(np.int32).max:
+        raise OverflowError("gather exceeds 32-bit offsets")
+    order = np.argsort(plan.dst, kind="stable")
+    ptr = np.r_[0, np.bincount(plan.dst, minlength=plan.size).cumsum()]
+    return tuple(
+        np.ascontiguousarray(x, dtype=np.int32)
+        for x in (ptr, plan.lhs[order], plan.rhs[order])
+    )
+
+
+_CUDA_KERNEL = r"""
+extern "C" __global__ void fold(const int *ptr, const int *lhs, const int *rhs,
+                                 const double *input, double *output,
+                                 int width, int size, unsigned long long total) {
+    unsigned long long i = (unsigned long long)blockIdx.x * blockDim.x + threadIdx.x;
+    if (i >= total) return;
+    int j = (int)(i % size);
+    const double *x = input + (i / size) * width;
+    double acc = 0.;
+    for (int k = ptr[j]; k < ptr[j+1]; ++k)
+        acc += x[lhs[k]] * x[rhs[k]];
+    output[i] = acc;
+}
+"""
+
+
+class _CUDA:
+    """Keep gather schedules resident on the active CuPy CUDA device."""
+
+    def __init__(self, plan, width):
+        import cupy as cp
+
+        self.device_id = cp.cuda.runtime.getDevice()
+        props = cp.cuda.runtime.getDeviceProperties(self.device_id)
+        name = props["name"]
+        self.device = name.decode() if isinstance(name, bytes) else str(name)
+        self.width, self.size = width, plan.size
+        self.maps = tuple(
+            cp.asarray(x, blocking=True) for x in _gather_maps(plan, width)
+        )
+        self.kernel = cp.RawKernel(_CUDA_KERNEL, "fold", options=("--fmad=false",))
+
+    def launch(self, data, output):
+        """Launch into preallocated FP64 buffers. Caller owns stream synchronization."""
+        import cupy as cp
+
+        if cp.cuda.runtime.getDevice() != self.device_id:
+            raise ValueError("plan belongs to a different CUDA device")
+        for buf, width in ((data, self.width), (output, self.size)):
+            if (
+                not isinstance(buf, cp.ndarray)
+                or buf.device.id != self.device_id
+                or buf.dtype != cp.float64
+                or not buf.flags.c_contiguous
+                or buf.ndim != 2
+                or buf.shape[1] != width
+                or not len(buf)
+            ):
+                raise ValueError("expected a nonempty contiguous FP64 CUDA batch")
+        if len(data) != len(output):
+            raise ValueError("different batch lengths")
+        if (
+            data.data.ptr < output.data.ptr + output.nbytes
+            and output.data.ptr < data.data.ptr + data.nbytes
+        ):
+            raise ValueError("input and output must be disjoint")
+        blocks = (output.size + 255) // 256
+        if blocks > np.iinfo(np.int32).max:
+            raise OverflowError("CUDA launch exceeds maximum grid dimension")
+        self.kernel(
+            (blocks,),
+            (256,),
+            (
+                *self.maps,
+                data,
+                output,
+                np.int32(self.width),
+                np.int32(self.size),
+                np.uint64(output.size),
+            ),
+        )
+
+    def __call__(self, data):
+        import cupy as cp
+
+        src = cp.asarray(data)
+        out = cp.empty((len(data), self.size), dtype=cp.float64)
+        self.launch(src, out)
+        return cp.asnumpy(out)
+
+
 class _OpenCL:
     def __init__(self, plan, backend, width):
         if backend not in {"gpu", "opencl-cpu"}:
-            raise ValueError("backend must be numpy, gpu or opencl-cpu")
+            raise ValueError("backend must be numpy, cuda, gpu or opencl-cpu")
         import pyopencl as cl
 
         kind = cl.device_type.GPU if backend == "gpu" else cl.device_type.CPU
@@ -262,10 +362,7 @@ class _OpenCL:
         self.ctx = cl.Context(devices[:1])
         self.queue = cl.CommandQueue(self.ctx)
         self.kernel = cl.Program(self.ctx, _KERNEL).build().fold
-        if max(width, len(plan.dst)) > np.iinfo(np.int32).max:
-            raise OverflowError("OpenCL gather exceeds 32-bit offsets")
-        order = np.argsort(plan.dst, kind="stable")
-        ptr = np.r_[0, np.bincount(plan.dst, minlength=plan.size).cumsum()]
+        maps = _gather_maps(plan, width)
         self.size = plan.size
         self.maps = [
             cl.Buffer(
@@ -273,7 +370,7 @@ class _OpenCL:
                 cl.mem_flags.READ_ONLY | cl.mem_flags.COPY_HOST_PTR,
                 hostbuf=np.ascontiguousarray(x, dtype=np.int32),
             )
-            for x in (ptr, plan.lhs[order], plan.rhs[order])
+            for x in maps
         ]
 
     def __call__(self, data):
@@ -406,7 +503,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("captures", type=Path, nargs="+")
     parser.add_argument(
-        "--backend", choices=["numpy", "gpu", "opencl-cpu"], default="numpy"
+        "--backend", choices=["numpy", "cuda", "gpu", "opencl-cpu"], default="numpy"
     )
     parser.add_argument(
         "--solver", type=Path, help="trusted native v1 solver for folded systems"

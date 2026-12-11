@@ -192,18 +192,30 @@ def parse(text: str) -> Circuit:
 # One work item per directed resistor. Each round doubles the path length.
 # Ping-pong buffers avoid reading a neighbour's partial update.
 _KERNEL = """
+#ifdef VR_CUDA
+#define KERNEL extern "C" __global__
+#define PTR
+#define INDEX (blockIdx.x * blockDim.x + threadIdx.x)
+#else
 #pragma OPENCL EXTENSION cl_khr_fp64 : enable
-__kernel void jump(__global const int *link, __global const int *tail,
-                   __global const double *r, __global int *out_link,
-                   __global int *out_tail, __global double *out_r) {
-    int i = get_global_id(0), j = link[i];
+#define KERNEL __kernel
+#define PTR __global
+#define INDEX get_global_id(0)
+#endif
+KERNEL void jump(PTR const int *link, PTR const int *tail,
+                 PTR const double *r, PTR int *out_link,
+                 PTR int *out_tail, PTR double *out_r, int n) {
+    size_t i = INDEX;
+    if (i >= (size_t)n) return;
+    int j = link[i];
     out_link[i] = j < 0 ? -1 : link[j];
     out_tail[i] = j < 0 ? tail[i] : tail[j];
     out_r[i] = j < 0 ? r[i] : r[i] + r[j];
 }
 
-__kernel void stars(__global const double *r, __global double *out, int d) {
-    size_t row = get_global_id(0);
+KERNEL void stars(PTR const double *r, PTR double *out, int d, int n) {
+    size_t row = INDEX;
+    if (row >= (size_t)n) return;
     size_t base = row * d;
     size_t k = row * (d * (d - 1) / 2);
     double g = 0.0;
@@ -239,6 +251,26 @@ def _opencl(backend):
     return queue, cl.Program(ctx, _KERNEL).build()
 
 
+@lru_cache(maxsize=4)
+def _cuda_kernels(device_id):
+    """Compile the same FP64 kernels for the current CuPy device."""
+    import cupy as cp
+
+    props = cp.cuda.runtime.getDeviceProperties(device_id)
+    module = cp.RawModule(
+        code="#define VR_CUDA 1\n" + _KERNEL, options=("--fmad=false",)
+    )
+    return (
+        props["name"].decode(),
+        module.get_function("jump"),
+        module.get_function("stars"),
+    )
+
+
+def _launch(kernel, n, *args):
+    kernel(((n + 255) // 256,), (256,), (*args, np.int32(n)))
+
+
 def _jump(link, tail, resistance, rounds, backend):
     if backend == "numpy":
         for _ in range(rounds):
@@ -250,6 +282,20 @@ def _jump(link, tail, resistance, rounds, backend):
             tail[idx] = tail[j]
             link[idx] = link[j]
         return "NumPy"
+    if backend == "cuda":
+        import cupy as cp
+
+        name, jump, _ = _cuda_kernels(cp.cuda.runtime.getDevice())
+        if rounds:
+            arrays = link, tail, resistance
+            src = tuple(cp.asarray(a) for a in arrays)
+            dst = tuple(cp.empty_like(a) for a in src)
+            for _ in range(rounds):
+                _launch(jump, len(link), *src, *dst)
+                src, dst = dst, src
+            for host, device in zip(arrays, src):
+                device.get(out=host)
+        return name
     import pyopencl as cl
 
     queue, program = _opencl(backend)
@@ -265,7 +311,7 @@ def _jump(link, tail, resistance, rounds, backend):
     ]
     dst = [cl.Buffer(ctx, flags.READ_WRITE, a.nbytes) for a in arrays]
     for _ in range(rounds):
-        kernel(queue, link.shape, None, *src, *dst)
+        kernel(queue, link.shape, None, *src, *dst, np.int32(len(link)))
         src, dst = dst, src
     for a, buf in zip(arrays, src):
         cl.enqueue_copy(queue, a, buf)
@@ -304,7 +350,7 @@ def _chains(circuit, backend, verify):
             and np.array_equal(sums, r0)
         ):
             raise RuntimeError(
-                "OpenCL and NumPy disagree on chain topology or resistance"
+                "Device and NumPy disagree on chain topology or resistance"
             )
     destination = source[tail ^ 1]
     # Take one orientation per path. Retain closed walks and unrooted cycles
@@ -352,17 +398,29 @@ def _star_values(arms, backend, verify):
         ref = arms[:, i] * arms[:, j] * total[:, None]
         if backend == "numpy":
             return ref
-    import pyopencl as cl
+    shape = (len(arms), len(i))
+    if backend == "cuda":
+        import cupy as cp
 
-    queue, program = _opencl(backend)
-    f = cl.mem_flags
-    result = np.empty((len(arms), len(i)), dtype=np.float64)
-    src = cl.Buffer(queue.context, f.READ_ONLY | f.COPY_HOST_PTR, hostbuf=arms)
-    dst = cl.Buffer(queue.context, f.WRITE_ONLY, result.nbytes)
-    cl.Kernel(program, "stars")(queue, (len(arms),), None, src, dst, np.int32(width))
-    cl.enqueue_copy(queue, result, dst)
+        _, _, stars = _cuda_kernels(cp.cuda.runtime.getDevice())
+        src = cp.asarray(arms, order="C")
+        dst = cp.empty(shape, dtype=cp.float64)
+        _launch(stars, len(arms), src, dst, np.int32(width))
+        result = dst.get()
+    else:
+        import pyopencl as cl
+
+        queue, program = _opencl(backend)
+        f = cl.mem_flags
+        result = np.empty(shape, dtype=np.float64)
+        src = cl.Buffer(queue.context, f.READ_ONLY | f.COPY_HOST_PTR, hostbuf=arms)
+        dst = cl.Buffer(queue.context, f.WRITE_ONLY, result.nbytes)
+        cl.Kernel(program, "stars")(
+            queue, (len(arms),), None, src, dst, np.int32(width), np.int32(len(arms))
+        )
+        cl.enqueue_copy(queue, result, dst)
     if verify and not np.allclose(result, ref, rtol=1e-13, atol=0):
-        raise RuntimeError("OpenCL and NumPy disagree on star elimination")
+        raise RuntimeError("Device and NumPy disagree on star elimination")
     return result
 
 
@@ -498,7 +556,7 @@ def _port_groups(circuit):
 def reduce_pex(text: str, backend="numpy", verify=False, show_nets=False, max_degree=2):
     if backend == "cpu":
         backend = "numpy"
-    if backend not in ("gpu", "opencl", "opencl-cpu", "numpy"):
+    if backend not in ("gpu", "opencl", "opencl-cpu", "numpy", "cuda"):
         raise ValueError("invalid backend")
     if not 2 <= max_degree <= 10:
         raise ValueError("max_degree must be in [2, 10]")
@@ -564,13 +622,13 @@ def main(argv=None):
     ap.add_argument("input", type=Path)
     ap.add_argument(
         "--backend",
-        choices=("cpu", "numpy", "opencl", "opencl-cpu", "gpu"),
+        choices=("cpu", "numpy", "opencl", "opencl-cpu", "gpu", "cuda"),
         default="numpy",
     )
     ap.add_argument(
         "--verify",
         action="store_true",
-        help="check the Schur complement with SciPy and compare OpenCL to NumPy",
+        help="check the Schur complement with SciPy and compare device kernels to NumPy",
     )
     ap.add_argument(
         "--show-nets", action="store_true", help="include private port names"
@@ -587,7 +645,7 @@ def main(argv=None):
     args = ap.parse_args(argv)
     errors = (ValueError, OSError, FloatingPointError, ImportError, RuntimeError)
     try:
-        if args.backend not in ("numpy", "cpu"):
+        if args.backend not in ("numpy", "cpu", "cuda"):
             import pyopencl as cl
 
             errors = (*errors, cl.Error)

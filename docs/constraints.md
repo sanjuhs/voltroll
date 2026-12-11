@@ -64,6 +64,29 @@ python scripts/check_constraints.py "$ng" "$run/fold.so" "$run/sky.sp" --pairs 3
 
 `VOLTROLL_FOLDED_SOLVER` must be an absolute path to a trusted v1 library. Do not take it from a candidate submission. If all hook calls fall back, the script stops with an error. The same adapter can be used by any host implementing the VoltRoll v1 ABI and validating full residuals. Device memory limits, transfer costs and the GPU crossover point remain to be measured.
 
+## CUDA assembly and differential benchmark
+
+The Python CUDA backend computes all entries of both reduced arrays, `TᵀAT` and `Tᵀ(b − A d)`, for multiple systems that share a CSC pattern. It uses a CuPy FP64 kernel and requires a working NVIDIA driver, CUDA 12 runtime, NVRTC, NumPy and SciPy. It does not require OpenCL. Run the synthetic benchmark from the source checkout.
+
+```sh
+python3 -m pip install -e '.[cuda,test]'
+PYTHONPATH=. python3 scripts/bench_constraints.py
+python3 -m pytest -q tests/test_constraints_cuda.py
+```
+
+The script defaults to CUDA and fails if no device is available or a differential check fails. It prints one JSON object on success. The explicit `--backend numpy` and `--backend opencl-cpu` options exercise the harness on CPU. To evaluate private captures from the next section, use `python3 -m voltroll.constraints "$run/a.bin" --backend cuda`. Keep private matrices off shared benchmark hosts.
+
+For each output slot, one CUDA thread gathers a fixed sequence of terms. The map from that slot to its input positions persists on the device for the lifetime of the plan. There are no inter-thread floating-point reductions or atomics. The kernel disables fused multiply-add contraction. Input rows concatenate the current numerical CSC entries, right-hand side and a unit constant. The regular `assemble_many` API checks each system, transfers those rows, waits for all outputs on the host and reconstructs the reduced CSC matrices and right-hand sides. `solve_many` additionally solves the reduced systems and recovers every original voltage and branch current on the host by default.
+
+**Scope of the benchmark.** Five cases exercise 58 synthetic systems. The source-count and batch-size pairs are (9, 1), (96, 16), (2,496, 1), (2,496, 32) and (12,288, 8). The examples are banded nonsymmetric matrices with shared parents, varying coefficients and known solutions. Their deliberately regular structure eliminates two of every three unknowns. Real RC networks and BSIM4 models can have many more retained internal nodes, as the captured SKY130A case below illustrates.
+
+* `numpy_ms` and `backend_ms` report median wall time per batch after warm-up, alternating execution order over five repeats by default. They include packing, checks, reconstruction and any host transfers.
+* `setup_and_first_ms` measures setup with already identified source triples plus one assembly. The first case can also include CUDA initialization and compilation. Later cases may reuse cached kernels.
+* `resident_ms` reports the CUDA event interval per launch over at least 20 launches on prepacked buffers resident on the device. It excludes transfers and sparse object reconstruction. Use the wall times above when comparing the normal host API.
+* The script checks output counts, CSC indices and every numerical slot against NumPy, then compares recovered solutions to both full CPU SuperLU solves and the known inputs. Assembly tolerance is 10⁻¹³ relative plus 10⁻¹⁵ absolute, solution tolerance is 10⁻¹⁰ relative plus 10⁻¹² absolute, and the full-system backward error must be at most 10⁻¹⁰. Numerical solves and independent comparisons run outside the assembly timers.
+
+This benchmark covers assembly only. It does not time transistor evaluation, sparse factorization, a transient, a grader or a rollout. The Python CUDA path is independent of the in-process C++ adapter above.
+
 ## Batched OpenCL assembly and independent numerical comparison
 
 Capture a single eligible system for analysis. This plugin always declines so ngspice continues via KLU. Captures contain circuit coefficients. Keep them private. The binary format is for little-endian Linux with 32-bit indices and IEEE doubles.
@@ -81,7 +104,7 @@ python -m pip install -e '.[gpu]'
 python -m voltroll.constraints "$run/a.bin" --backend gpu --repeats 15
 ```
 
-Pass multiple files with the **same CSC structure** to assemble different trials together. Every OpenCL work item gathers and sums all contributions to one matrix or right-hand-side slot in one trial. No floating-point atomics are required. The gather maps stay on the device. Each call transfers independent input and output arrays. `--backend gpu` requires a real OpenCL GPU with `cl_khr_fp64`. Use `--backend opencl-cpu` for an explicit CPU OpenCL check. Reduced solves use SciPy SuperLU by default, or a trusted native library via `--solver /absolute/path/to/libvoltroll_cudss.so`. The optional CUDA path currently takes the assembled matrix back through host memory. The benchmark compares the recovered voltages and branch currents to a full SuperLU solve. It reports the worst componentwise backward error
+Pass multiple files with the **same CSC structure** to assemble different trials together. Every OpenCL work item gathers and sums all contributions to one matrix or right-hand-side slot in one trial. No floating-point atomics are required. The gather maps stay on the device. Each call transfers independent input and output arrays. `--backend gpu` requires a real OpenCL GPU with `cl_khr_fp64`. Use `--backend opencl-cpu` for an explicit CPU OpenCL check. Reduced solves use SciPy SuperLU by default, or a trusted native library via `--solver /absolute/path/to/libvoltroll_cudss.so`. The optional cuDSS solver receives the assembled matrix through host memory. The benchmark compares the recovered voltages and branch currents to a full SuperLU solve. It reports the worst componentwise backward error
 
 ```
 maxᵢ |(Ax − b)ᵢ| / max((|A| |x| + |b|)ᵢ, smallest normal FP64).
@@ -110,6 +133,7 @@ A separate offline measurement used the first eligible captured system from the 
 | PoCL CPU OpenCL | 26.40 ms | 25.36 ms | 3.19 × 10⁻¹⁶ | 271 ms |
 
 The OpenCL run tested the FP64 kernel on a CPU. Neither offline result measures KLU refactorization, GPU performance, the full 6T workload or rollout throughput. A useful next experiment would compare longer transients on a quiet host with parse, device load, assembly, transfer and solve time recorded separately.
+
 ## Why the reference still uses explicit gate offsets
 
 A source from the original gate to a private gate imposes `Vprivate = Vgate − Δ`. It affects all voltage-dependent terminal currents and charges. Adding Δ to the signed BSIM4 `delvto` parameter changes threshold-related terms inside the model. These operations need a waveform comparison.

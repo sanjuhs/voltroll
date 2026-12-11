@@ -234,3 +234,45 @@ def test_opencl_stars():
     reduced, report = reduce_pex(deck, backend, verify=True, max_degree=10)
     assert report["star_nodes_eliminated"] == 8
     _check_schur(deck, reduced)
+
+
+def test_cuda_differential():
+    """Require a CUDA device on request. Never silently switch OpenCL drivers."""
+    if os.getenv("VOLTROLL_TEST_CUDA") != "1":
+        cp = pytest.importorskip("cupy")
+        try:
+            if cp.cuda.runtime.getDeviceCount() == 0:
+                pytest.skip("No CUDA device")
+        except cp.cuda.runtime.CUDARuntimeError as exc:
+            pytest.skip(str(exc))
+    from scripts.bench_pex import synthetic, validate
+
+    for seed, count in enumerate((8, 13, 32, 257)):
+        deck = synthetic(seed, count)
+        ref, _ = reduce_pex(deck, "numpy", max_degree=10)
+        candidate, result = reduce_pex(deck, "cuda", verify=True, max_degree=10)
+        assert result["star_nodes_eliminated"] == count
+        assert result["series_nodes_eliminated"] > 0
+        assert validate(ref, candidate) <= 1e-13
+
+
+def test_benchmark_detects_changes():
+    from scripts.bench_pex import validate
+
+    assert validate(DECK, DECK) == 0
+    with pytest.raises(AssertionError):
+        validate(DECK, DECK.replace("1k", "1.001k"))
+    with pytest.raises(AssertionError):
+        validate(DECK, DECK.replace("net2 GND 2f", "A GND 2f"))
+
+
+@pytest.mark.parametrize("seed", range(4))
+def test_benchmark_schur(seed):
+    from scripts.bench_pex import synthetic, validate
+
+    deck = synthetic(seed, 8)
+    reduced, counts = reduce_pex(deck, verify=True, max_degree=10)
+    assert counts["star_nodes_eliminated"] == 8
+    assert counts["series_nodes_eliminated"] > 0
+    _check_schur(deck, reduced)
+    assert validate(reduced, reduced) == 0

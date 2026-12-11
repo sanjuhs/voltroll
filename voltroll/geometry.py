@@ -150,6 +150,97 @@ def cpu_query(index: Index, gap: int):
     return result
 
 
+# CUDA starts at the query's own leaf. Earlier leaves have no j > i.
+# After each finished subtree, skip the trailing right-child bits, then
+# advance to the next right sibling. The largest possible node is < 2**28.
+_CUDA = r"""
+__device__ __forceinline__
+bool close_boxes(int4 a, int4 b, unsigned gap) {
+    if (b.x > b.z) return false;
+    // Compare signed coordinates before subtracting. Positive differences
+    // fit uint32, including INT_MAX - INT_MIN.
+    unsigned dx = a.x > b.z ? unsigned(a.x) - unsigned(b.z)
+                : b.x > a.z ? unsigned(b.x) - unsigned(a.z) : 0u;
+    unsigned dy = a.y > b.w ? unsigned(a.y) - unsigned(b.w)
+                : b.y > a.w ? unsigned(b.y) - unsigned(a.w) : 0u;
+    if (dx >= gap || dy >= gap) return false;
+    return 1ull*dx*dx + 1ull*dy*dy < 1ull*gap*gap;
+}
+
+extern "C" __global__
+void spacing_cuda(const int4 *__restrict__ boxes, const int *__restrict__ owners,
+                  const int4 *__restrict__ tree, int base, int n, unsigned gap,
+                  int2 *__restrict__ out) {
+    int i = blockDim.x * blockIdx.x + threadIdx.x;
+    if (i >= n) return;
+    const int4 a = boxes[i];
+    const int owner = owners[i];
+    int hits = 0, first = n;
+    int node = base + i / TILE;
+    while (node) {
+        if (close_boxes(a, tree[node], gap)) {
+            if (node < base) {
+                node *= 2;
+                continue;
+            }
+            int begin = (node - base) * TILE;
+            int end = begin + min(TILE, n - begin);
+            for (int j = max(i + 1, begin); j < end; ++j) {
+                if (owner != owners[j] && close_boxes(a, boxes[j], gap)) {
+                    ++hits;
+                    first = min(first, j);
+                }
+            }
+        }
+        node >>= __ffs(~node) - 1;
+        if (node) ++node;
+    }
+    out[i] = make_int2(hits, first);
+}
+"""
+
+
+class CUDAQuery:
+    """CUDA-only spacing with explicit transfers and a synchronous host result."""
+
+    def __init__(self, device_index=0):
+        import cupy as cp
+
+        if not 0 <= device_index < cp.cuda.runtime.getDeviceCount():
+            raise ValueError(f"No CUDA device with index {device_index}")
+        self.device = cp.cuda.Device(device_index)
+        with self.device:
+            name = cp.cuda.runtime.getDeviceProperties(device_index)["name"]
+            self.name = name.decode() if isinstance(name, bytes) else str(name)
+            self.kernel = cp.RawKernel(
+                _CUDA, "spacing_cuda", options=(f"-DTILE={_TILE}",)
+            )
+            self.kernel.compile()
+
+    def __call__(self, index: Index, gap: int):
+        import cupy as cp
+
+        _check_gap(gap)
+        n = len(index.boxes)
+        with self.device:
+            inputs = tuple(
+                cp.asarray(a) for a in (index.boxes, index.owner, index.tree)
+            )
+            out = cp.empty((n, 2), dtype=cp.int32)
+            self.kernel(
+                ((n + 127) // 128,),
+                (128,),
+                (
+                    *inputs,
+                    np.int32(len(index.tree) // 2),
+                    np.int32(n),
+                    np.uint32(gap),
+                    out,
+                ),
+            )
+            return out.get()
+
+
 class OpenCLQuery:
     """Reuse one device and compiled program across independent GDS jobs."""
 
@@ -242,7 +333,7 @@ def _report(args, path, query):
     rows = query(index, args.spacing_dbu)
     end = time.perf_counter()
     if args.verify and not np.array_equal(cpu_query(index, args.spacing_dbu), rows):
-        raise RuntimeError("OpenCL and CPU spacing results differ")
+        raise RuntimeError("Device and CPU spacing results differ")
     checked = time.perf_counter()
     witnesses = []
     for i in np.flatnonzero(rows[:, 0])[: args.examples]:
@@ -273,26 +364,27 @@ def main(argv=None):
     parser.add_argument("--layer", required=True, type=_layer)
     parser.add_argument("--spacing-dbu", required=True, type=int)
     parser.add_argument(
-        "--backend", choices=["cpu", "gpu", "opencl-cpu"], default="cpu"
+        "--backend", choices=["cpu", "cuda", "gpu", "opencl-cpu"], default="cpu"
     )
     parser.add_argument("--device", type=int, default=0)
     parser.add_argument("--examples", type=int, default=8)
     parser.add_argument(
-        "--verify", action="store_true", help="Cross-check OpenCL with CPU"
+        "--verify", action="store_true", help="Cross-check device with CPU"
     )
     args = parser.parse_args(argv)
     if args.verify and args.backend == "cpu":
-        parser.error("--verify requires an OpenCL backend")
+        parser.error("--verify requires a CUDA or OpenCL backend")
     if args.examples < 0:
         parser.error("--examples must be nonnegative")
     try:
         _check_gap(args.spacing_dbu)
         start = time.perf_counter()
-        query = (
-            cpu_query
-            if args.backend == "cpu"
-            else OpenCLQuery(args.backend, args.device)
-        )
+        if args.backend == "cpu":
+            query = cpu_query
+        elif args.backend == "cuda":
+            query = CUDAQuery(args.device)
+        else:
+            query = OpenCLQuery(args.backend, args.device)
         setup = time.perf_counter() - start
         for number, path in enumerate(args.gds):
             report = _report(args, path, query)
