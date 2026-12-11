@@ -194,15 +194,67 @@ void negative_controls() {
     must_reject([&] { validate(s, p); });
 }
 
+// For this fixture every zero diagonal belongs to an independent voltage
+// source. Exchange its constraint and private-node KCL equations. The two
+// unit entries become pivots. Unknowns and their order are unchanged.
+// cuDSS 0.7.1 rejects its built-in matching on uniform batches.
+struct Layout {
+    vector<int> order, rows, cols, slots;
+    int swaps = 0;
+
+    Layout(const Sample &s, const Pattern &p, bool exchange) : order(s.n) {
+        std::iota(order.begin(), order.end(), 0);
+        auto coeff = [&](int row, int col) {
+            auto last = p.cols.begin()+p.rows[row+1];
+            auto it = std::lower_bound(p.cols.begin()+p.rows[row], last, col);
+            return it != last && *it == col ? s.a[p.slots[it-p.cols.begin()]] : 0.0;
+        };
+        if (exchange) {
+            for (int row = 0; row < s.n; ++row) {
+                if (coeff(row, row) != 0) continue;
+                const int size = p.rows[row+1] - p.rows[row];
+                require(size == 1 || size == 2, "unexpected zero diagonal");
+                int selected = -1;
+                for (int j = p.rows[row]; j < p.rows[row+1]; ++j) {
+                    const int col = p.cols[j];
+                    const double value = s.a[p.slots[j]];
+                    if (size == 1 || value == -1) selected = col;
+                    require(std::abs(value) == 1 && coeff(col, row) == value,
+                            "unexpected source stamp");
+                }
+                require(selected >= 0 && selected != row && order[row] == row &&
+                        order[selected] == selected, "ambiguous source exchange");
+                std::swap(order[row], order[selected]);
+                ++swaps;
+            }
+        }
+        rows.reserve(s.n+1);
+        cols.reserve(s.nz);
+        slots.reserve(s.nz);
+        for (int row : order) {
+            rows.push_back(int(slots.size()));
+            for (int t = p.rows[row]; t < p.rows[row+1]; ++t) {
+                cols.push_back(p.cols[t]);
+                slots.push_back(p.slots[t]);
+            }
+        }
+        rows.push_back(int(slots.size()));
+    }
+    void reorder(const double *src, double *dst) const {
+        for (size_t i = 0; i < order.size(); ++i) dst[i] = src[order[i]];
+    }
+};
+
 #ifndef VR_BATCH_CPU_ONLY
-void check(cudaError_t status) {
+void verify_call(cudaError_t status, const char *call) {
     if (status != cudaSuccess)
-        throw runtime_error(cudaGetErrorString(status));
+        throw runtime_error(std::string(call) + ": " + cudaGetErrorString(status));
 }
-void check(cudssStatus_t status) {
+void verify_call(cudssStatus_t status, const char *call) {
     if (status != CUDSS_STATUS_SUCCESS)
-        throw runtime_error("cuDSS status " + std::to_string(status));
+        throw runtime_error(std::string(call) + ": cuDSS status " + std::to_string(status));
 }
+#define check(call) verify_call((call), #call)
 
 template<class T> struct Device {
     T *ptr = nullptr;
@@ -218,7 +270,7 @@ template<class T> struct Device {
 
 struct Gpu {
     int count, n, nz;
-    const Pattern &pattern;
+    const Layout &pattern;
     Device<int> rows, cols;
     Device<double> values, rhs, solution;
     Values packed, host_rhs, result, r, scale, correction;
@@ -230,14 +282,14 @@ struct Gpu {
     double worst = 0, delta = 0;
     int corrections = 0;
 
-    Gpu(int batch, const Sample &sample, const Pattern &p)
+    Gpu(int batch, const Sample &sample, const Layout &p)
         : count(batch), n(sample.n), nz(sample.nz), pattern(p), rows(n+1), cols(nz),
           values(size_t(nz)*count), rhs(size_t(n)*count), solution(size_t(n)*count),
           packed(size_t(nz)*count), host_rhs(size_t(n)*count), result(host_rhs.size()),
           r(host_rhs.size()), scale(n), correction(host_rhs.size()) {}
     Gpu(const Gpu &) = delete;
 
-    void phase(cudssPhase_t stage) {
+    void phase(cudssPhase_t stage) try {
         check(cudssExecute(handle, stage, config, data, a, x, b));
         check(cudaStreamSynchronize(nullptr));
         int info = -1;
@@ -245,6 +297,12 @@ struct Gpu {
         check(cudssDataGet(handle, data, CUDSS_DATA_INFO, &info, sizeof(info), &bytes));
         if (info != 0 || bytes != sizeof(info))
             throw runtime_error("cuDSS device status " + std::to_string(info));
+    } catch (const runtime_error &err) {
+        const char *name = stage == CUDSS_PHASE_ANALYSIS ? "analysis" :
+                           stage == CUDSS_PHASE_FACTORIZATION ? "factor" :
+                           stage == CUDSS_PHASE_REFACTORIZATION ? "refactor" : "solve";
+        throw runtime_error(std::string(name) + " count=" + std::to_string(count)
+                            + ": " + err.what());
     }
 
     void upload(const vector<Sample> &samples, int first) {
@@ -252,13 +310,13 @@ struct Gpu {
             const auto &s = samples[(first+k) % samples.size()];
             double *dst = packed.data() + size_t(k)*nz;
             for (int t = 0; t < nz; ++t) dst[t] = s.a[pattern.slots[t]];
-            std::copy(s.b.begin(), s.b.end(), host_rhs.data() + size_t(k)*n);
+            pattern.reorder(s.b.data(), host_rhs.data() + size_t(k)*n);
         }
         values.put(packed.data());
         rhs.put(host_rhs.data());
     }
 
-    void setup(const vector<Sample> &samples) {
+    void setup(const vector<Sample> &samples, bool strict) {
         rows.put(pattern.rows.data());
         cols.put(pattern.cols.data());
         upload(samples, 0);
@@ -270,9 +328,8 @@ struct Gpu {
         // One CSR pattern. The value and dense buffers are matrix-major.
         // UBATCH_INDEX remains -1, so each phase processes all members.
         check(cudssConfigSet(config, CUDSS_CONFIG_UBATCH_SIZE, &count, sizeof(count)));
-        check(cudssConfigSet(config, CUDSS_CONFIG_USE_MATCHING, &yes, sizeof(yes)));
         check(cudssConfigSet(config, CUDSS_CONFIG_DETERMINISTIC_MODE, &yes, sizeof(yes)));
-        check(cudssConfigSet(config, CUDSS_CONFIG_PIVOT_EPSILON, &epsilon, sizeof(epsilon)));
+        if (strict) check(cudssConfigSet(config, CUDSS_CONFIG_PIVOT_EPSILON, &epsilon, sizeof(epsilon)));
         check(cudssMatrixCreateCsr(&a, n, n, nz, rows.ptr, nullptr, cols.ptr, values.ptr,
             CUDA_R_32I, CUDA_R_64F, CUDSS_MTYPE_GENERAL, CUDSS_MVIEW_FULL, CUDSS_BASE_ZERO));
         check(cudssMatrixCreateDn(&b, n, 1, n, rhs.ptr, CUDA_R_64F, CUDSS_LAYOUT_COL_MAJOR));
@@ -295,7 +352,11 @@ struct Gpu {
             }
             if (peak <= 1) { worst = std::max(worst, peak); break; }
             require(attempt < 2, "cuDSS residual failure after two corrections");
-            rhs.put(r.data());
+            for (int k = 0; k < count; ++k) {
+                const size_t off = size_t(k)*n;
+                pattern.reorder(r.data()+off, host_rhs.data()+off);
+            }
+            rhs.put(host_rhs.data());
             phase(CUDSS_PHASE_SOLVE);
             solution.get(correction.data());
             for (size_t j = 0; j < result.size(); ++j) result[j] += correction[j];
@@ -362,20 +423,30 @@ int run(int argc, char **argv) {
         }
         return ms(start);
     };
+#ifdef VR_BATCH_CPU_ONLY
     cpu(0);
+#endif
 #ifndef VR_BATCH_CPU_ONLY
     cudaDeviceProp prop{};
     int id;
     check(cudaGetDevice(&id));
     check(cudaGetDeviceProperties(&prop, id));
     check(cudaFree(nullptr));
+    for (int mode = 0; mode < 3; ++mode) try {
+    // Retry the full comparison with fresh handles, never individual lanes.
+    cpu_times.clear();
+    reference.corrections = 0;
+    cpu(0);
     auto start = Clock::now();
-    Gpu serial(1, s, pattern);
-    serial.setup(samples);
+    Layout layout(s, pattern, mode != 2);
+    const double layout_ms = ms(start);
+    start = Clock::now();
+    Gpu serial(1, s, layout);
+    serial.setup(samples, mode == 0);
     const double serial_setup = ms(start);
     start = Clock::now();
-    Gpu grouped(batch, s, pattern);
-    grouped.setup(samples);
+    Gpu grouped(batch, s, layout);
+    grouped.setup(samples, mode == 0);
     const double batch_setup = ms(start);
     Values serial_times, batch_times;
     auto gpu = [&](Gpu &engine, int offset) {
@@ -386,6 +457,25 @@ int run(int argc, char **argv) {
     };
     gpu(serial, 0);
     gpu(grouped, 0);
+#else
+    // Exercise permutation, RHS packing and original-equation equivalence
+    // without a GPU. No substitute GPU timings are reported.
+    Layout layout(s, pattern, true);
+    Values b(s.n);
+    for (int k = 0; k < batch; ++k) {
+        const auto &member = samples[k];
+        layout.reorder(member.b.data(), b.data());
+        for (int row = 0; row < s.n; ++row) {
+            double v = b[row], scale = std::abs(v);
+            for (int t = layout.rows[row]; t < layout.rows[row+1]; ++t) {
+                double term = member.a[layout.slots[t]] * oracle[size_t(k)*s.n+layout.cols[t]];
+                v -= term;
+                scale += std::abs(term);
+            }
+            require(std::isfinite(v) && std::abs(v) <= 1e-16 + 1e-10*scale,
+                    "row permutation changed equations");
+        }
+    }
 #endif
     // Rotate inputs each round to change each lane's matrix and RHS. Rotate
     // engine order as well. Each recorded duration covers all eight systems.
@@ -408,6 +498,7 @@ int run(int argc, char **argv) {
 #ifdef VR_BATCH_CPU_ONLY
     std::printf(",\"cuda\":false");
 #else
+    std::printf(",\"mode\":%d,\"row_swaps\":%d,\"layout_ms\":%.6g", mode, layout.swaps, layout_ms);
     std::printf(",\"cuda\":true,\"gpu\":\"%s\",\"serial_setup_ms\":%.6g,"
                 "\"batch_setup_ms\":%.6g,\"serial_ms\":%.6g,\"batch_ms\":%.6g,"
                 "\"serial_max_abs_diff\":%.6g,\"batch_max_abs_diff\":%.6g,"
@@ -419,6 +510,13 @@ int run(int argc, char **argv) {
 #endif
     std::printf("}\n");
     return 0;
+#ifndef VR_BATCH_CPU_ONLY
+    } catch (const runtime_error &e) {
+        std::fprintf(stderr, "cuDSS mode=%d refused: %s\n", mode, e.what());
+        if (mode == 2) throw;
+    }
+    throw runtime_error("no checked batch configuration");
+#endif
 }
 } // namespace
 

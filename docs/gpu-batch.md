@@ -41,13 +41,26 @@ BATCH_ROWS=32 BATCH_COLS=32 BATCH_WORKERS=8 BATCH_FAST=1 bash native/batch/bench
 
 Optional `BATCH_FAST=1` checks model-bin selection against the original library with `voltroll.bins.verify` on a 2×2 probe, verifies that all generated instances have the same fixed geometry, then uses the staged model library. A capture-only plugin stops each child at the first eligible matrix with exit status 78. The runner requires the matching diagnostic and a complete matrix. This mode skips completion of the eight transients and their 45 ps measurements. Never load `first.c` into a simulator used for grading. For the default 6×8 size on a local CPU host, all eight captured files were byte-identical to the corresponding full-mode captures. Repeat that check on new toolchains before assuming equivalence for other workloads.
 
+The number of initial conditions grows with the number of SRAM cells. A stock scan of every row for every initial condition can dominate capture time. To evaluate the optional linear-time initial-condition scan, build `hook-rows` in its separate default prefix and point the runner to that build. A local comparison for the 32×32 seed 1 fixture produced byte-identical captures with and without this scan.
+
+```sh
+bash scripts/build-ngspice.sh hook-rows
+export NGSRC=$(echo "$PWD"/build/src-ngspice-hook-rows.*)
+export HOOK="$PWD/build/ngspice-hook-rows/bin/ngspice"
+BATCH_ROWS=32 BATCH_COLS=32 BATCH_WORKERS=4 BATCH_FAST=1 bash native/batch/bench.sh
+```
+
 ## Workload and validation
 
 By default the public generator constructs a 6×8 array containing 288 BSIM4 transistors with a 20 mV standard deviation of independent gate-referred offsets. Each trial uses the combined SKY130A library at the SS corner and 125 °C, 1.6 V, Gear and one solver thread. Seeds 1 through 8 run in fresh directories with four concurrent processes by default. In full mode each CPU transient must complete the fixture's 45 ps sample. The capture plugin saves the first eligible repeated real Newton system, then declines every solve so that ngspice uses its ordinary CPU KLU. The fixture provides a controlled source of realistic stamped matrices. Its read pulse and synthetic RC network do not model a full extracted SRAM design.
 
 In each capture, the original unknown ordering, full compressed sparse column pattern, matrix values and full right-hand side are retained. The runner checks finite inputs, consistent dimensions, canonical indices, identical structure and distinct values. The initial KLU reference performs a fresh numerical factorization per member, checks numerical rank and validates every row. It also tests five negative controls before any timing. A singular two-by-two system, nonfinite matrix, nonfinite right-hand side, changed pattern and incorrect answer must all be detected.
 
-The GPU paths convert the common structure once to compressed sparse row form. They gather values into a contiguous array in matrix-major order before every measured solve. NVIDIA's [uniform batch interface](https://docs.nvidia.com/cuda/cudss/0.7.1/types.html#c.cudssConfigParam_t.CUDSS_CONFIG_UBATCH_SIZE) shares one CSR pattern across eight separate sets of values. The code sets `CUDSS_CONFIG_UBATCH_SIZE` before analysis and retains the default index −1 to process every matrix in one call. It uses a general nonsymmetric matrix, FP64, matching, deterministic mode and a zero replacement-pivot threshold. One dense vector belongs to each distinct matrix. This differs from solving a single factored matrix with eight right-hand sides.
+The GPU paths convert the common structure once to compressed sparse row form. They gather values into a contiguous array in matrix-major order before every measured solve. NVIDIA's [uniform batch interface](https://docs.nvidia.com/cuda/cudss/0.7.1/types.html#c.cudssConfigParam_t.CUDSS_CONFIG_UBATCH_SIZE) shares one CSR pattern across eight separate sets of values. The code sets `CUDSS_CONFIG_UBATCH_SIZE` before analysis and retains the default index −1 to process every matrix in one call. It uses a general nonsymmetric matrix, FP64 and deterministic mode. One dense vector belongs to each distinct matrix. This differs from solving a single factored matrix with eight right-hand sides.
+
+cuDSS 0.7.1 rejects built-in matching on uniform batches with status 4. The runner disables that option for both GPU paths. Ideal voltage sources in this fixture have zero diagonal entries. A row exchange can bring the unit source stamps onto the diagonal while leaving the unknown order unchanged. Given the permutation matrix `P`, the transformed solve is `(P A)x = P b`. Every iterative correction also uses the permuted residual `P (b − A x)`. Acceptance is always computed on the original equations. CPU-only mode checks the rearranged equations against the reference for all eight members.
+
+The runner first tries mode 0 with these row exchanges and a zero pivot-replacement threshold. A rejected attempt reports diagnostics on stderr. Mode 1 retries with the library's default pivot threshold. Mode 2 retains the original equation order and the default threshold. Each attempt creates fresh solver handles and repeats both GPU methods and the KLU control. The checks and tolerances are identical across attempts. A failure in all three modes returns a nonzero status.
 
 For each member, the host recomputes the original residual using the captured CSC matrix and checks the maximum over rows
 
@@ -60,6 +73,7 @@ Every member must have finite values and ρ ≤ 1. When needed, the CPU and GPU 
 ## Interpret the JSON
 
 * `capture_s` is wall time for generating fixtures and obtaining all eight matrices. This includes staging when `matrix_only` is true. It excludes compilation and the solver replay. `workers` applies only to CPU capture.
+* `mode` identifies the accepted configuration. `row_swaps` counts equation exchanges and `layout_ms` measures one-time CPU construction of the common GPU layout. Failed attempts are excluded from the timings.
 
 * `klu_ms`, `serial_ms` and `batch_ms` are median wall milliseconds for all eight systems combined. Each engine warms up once, then runs nine measurements. The order of the engines rotates, and the assignment of matrices and right-hand sides changes on each repetition. Identical sparsity permits symbolic reuse. Each call recomputes numerical factors. KLU tries numeric refactorization and can repivot on failure.
 * Timers include packing the GPU values, host-device copies, numerical refactorization, the solves, synchronization, validation, any residual corrections and comparison against the reference. KLU reads its existing CSC inputs directly. Both GPU paths synchronize and check cuDSS status after each phase. The serial GPU path processes one matrix at a time on a single device.

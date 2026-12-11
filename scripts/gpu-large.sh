@@ -26,7 +26,9 @@ collect() {
     if "$@"; then echo "PASS $label"; else echo "FAIL $label"; failed=1; fi
     echo "END $label"
 }
-collect scale timeout -k 10s 360s python3 scripts/gpu-scale.py
+if [[ "${BATCH_ONLY:-0}" != 1 ]]; then
+    collect scale timeout -k 10s 360s python3 scripts/gpu-scale.py
+fi
 export BATCH_WORKERS="${BATCH_WORKERS:-8}" BATCH_FAST=1
 for side in ${BATCH_SIDES:-8 16 32 64}; do
     [[ "$side" =~ ^[1-9][0-9]*$ ]] || exit 2
