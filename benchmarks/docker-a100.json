@@ -1,0 +1,330 @@
+{
+  "revision": "6bbfe3067b86b475db2016e23ab829f133c8060d",
+  "runtime": "Ubuntu 24.04, docker/build-runtime.sh run in a fresh A100 job, public circuits only",
+  "driver": "595.112.13",
+  "doctor": {
+    "ok": true,
+    "gpu_requested": true,
+    "checks": {
+      "ngspice": {
+        "ok": true,
+        "low_v": 3.45937e-7,
+        "high_v": 1.8,
+        "delay_s": 5.75417e-11,
+        "wall_s": 4.027
+      },
+      "klayout": {
+        "ok": true,
+        "wall_s": 1.828
+      },
+      "magic": {
+        "ok": true,
+        "wall_s": 0.406
+      },
+      "netgen": {
+        "ok": true,
+        "wall_s": 0.018
+      },
+      "xyce": {
+        "ok": true,
+        "wall_s": 1.135
+      },
+      "yosys": {
+        "ok": true,
+        "wall_s": 0.075
+      },
+      "openroad": {
+        "ok": true,
+        "lib_cells": 428,
+        "wall_s": 0.477
+      },
+      "python": {
+        "ok": true,
+        "wall_s": 0.295
+      },
+      "cuda": {
+        "ok": true,
+        "device": "NVIDIA A100-SXM4-80GB",
+        "wall_s": 1.062
+      },
+      "cudss": {
+        "ok": true,
+        "low_v": 3.45937e-7,
+        "high_v": 1.8,
+        "delay_s": 5.75417e-11,
+        "accepted": 372,
+        "wall_s": 4.778
+      }
+    },
+    "wall_s": 9.867
+  },
+  "cell_control": {
+    "device": "NVIDIA A100-SXM4-80GB",
+    "backend": "cuda",
+    "cells": 1024,
+    "timestep_ps": 2,
+    "model": "isolated 6T, Level 1",
+    "samples": 49152,
+    "cold_s": 0.7788831729849335,
+    "median_warm_s": 0.01543291300185956,
+    "median_kernel_s": 0.01499561595916748,
+    "newton_evaluations": 12068773,
+    "ngspice_cells": 8,
+    "max_sample_error_v": 4.128591979402074e-8,
+    "rms_sample_error_v": 1.7198184085045346e-8,
+    "logic_agrees": true
+  },
+  "inverter_pvt": [
+    "tt KLU {'vr_low': 3.42874e-07, 'vr_high': 1.8, 'vr_delay': 5.94886e-11}",
+    "tt plugin accepted=1465 fallback=0 rejected=0",
+    "ss KLU {'vr_low': 1.01792e-05, 'vr_high': 1.8, 'vr_delay': 7.20621e-11}",
+    "ss plugin accepted=1459 fallback=0 rejected=0",
+    "ff KLU {'vr_low': 3.54502e-08, 'vr_high': 1.8, 'vr_delay': 5.09626e-11}",
+    "ff plugin accepted=1464 fallback=0 rejected=0"
+  ],
+  "geometry": {
+    "backend": "cuda",
+    "device": "NVIDIA A100-SXM4-80GB",
+    "setup_ms": 678.683,
+    "differential_cases": 45,
+    "all_rows_equal": true,
+    "runs": [
+      {
+        "grid": [
+          13,
+          31
+        ],
+        "gap_dbu": 11,
+        "rectangles": 806,
+        "pairs": 102,
+        "index_ms": 0.3478,
+        "klayout_isolated_ms": 4.3946,
+        "cpu_reference_ms": 8.9459,
+        "device_first_ms": 0.4045,
+        "device_median_ms": 0.2374
+      },
+      {
+        "grid": [
+          71,
+          113
+        ],
+        "gap_dbu": 27,
+        "rectangles": 16046,
+        "pairs": 5211,
+        "index_ms": 4.5136,
+        "klayout_isolated_ms": 149.989,
+        "cpu_reference_ms": 236.7901,
+        "device_first_ms": 1.4262,
+        "device_median_ms": 0.365
+      },
+      {
+        "grid": [
+          143,
+          251
+        ],
+        "gap_dbu": 19,
+        "rectangles": 71786,
+        "pairs": 16089,
+        "index_ms": 19.5336,
+        "klayout_isolated_ms": 646.8308,
+        "cpu_reference_ms": 1021.6109,
+        "device_first_ms": 2.9285,
+        "device_median_ms": 0.6528
+      }
+    ]
+  },
+  "antenna": {
+    "cases": 4,
+    "individual": {
+      "cpu_ms": 15.8431,
+      "cuda_resident_ms": 0.0307,
+      "cuda_transfer_ms": 8.7438,
+      "exceeds": 343933,
+      "merged": 0,
+      "no_gate": 98526,
+      "prepare_ms": 2.6452
+    },
+    "merged": {
+      "cpu_ms": 14.7771,
+      "cuda_resident_ms": 0.0524,
+      "cuda_transfer_ms": 5.3266,
+      "exceeds": 335042,
+      "merged": 28499,
+      "no_gate": 91868,
+      "prepare_ms": 29.9713
+    },
+    "parity": true,
+    "stage_net_pairs": 1572877
+  },
+  "pex": {
+    "verified": true,
+    "backend": "cuda",
+    "device": "NVIDIA A100-SXM4-80GB",
+    "decks": 8,
+    "totals": {
+      "resistors_in": 9822,
+      "resistors_out": 1647,
+      "capacitors_in": 437,
+      "capacitors_out": 425,
+      "star_nodes_eliminated": 437,
+      "series_nodes_eliminated": 6977
+    },
+    "max_relative_value_error": 4.466744711089862e-16,
+    "max_abs_G_error_S": 9.71445146547012e-17,
+    "max_abs_C_error_F": 6.310887241768095e-30,
+    "isolated_stars": 65536,
+    "isolated_degree": 6,
+    "isolated_max_relative_error": 0,
+    "first_candidate_ms": 711.7336,
+    "warm_median_ms": {
+      "full_batch": {
+        "numpy": 80.5574,
+        "cuda": 92.5717
+      },
+      "stars_only": {
+        "numpy": 13.7174,
+        "cuda": 3.8805
+      }
+    }
+  },
+  "lvs": {
+    "method": "MOS connectivity only, 6T SRAM, unsigned 64-bit WL, sorted device and net colours",
+    "devices_per_graph": 196608,
+    "nets_per_graph": 66178,
+    "graphs_per_batch": 3,
+    "prep_s": 3.1666287150001153,
+    "rounds": 6,
+    "repeats": 5,
+    "rename_swap_reverse": "unresolved",
+    "gate_rewired": "different",
+    "scope": "seconds per three parsed graphs, including host sort and any transfers",
+    "gpu": "NVIDIA A100-SXM4-80GB",
+    "cupy": "13.6.0",
+    "first_cuda_s": 0.7481892429932486,
+    "cpu_median_s": 0.2483372820133809,
+    "cuda_warm_median_s": 0.02040325099369511,
+    "warm_speedup": 12.171456504167919,
+    "identical_arrays": true
+  },
+  "hpwl": {
+    "device": "NVIDIA A100-SXM4-80GB",
+    "all_nets_equal": true,
+    "runs": [
+      {
+        "mode": "short",
+        "placements": 7,
+        "cells": 521,
+        "nets": 1031,
+        "pins": 4688,
+        "first_hpwl_dbu": 86162617836,
+        "cpu_reference_ms": 1.8307,
+        "device_setup_ms": 732.9931,
+        "cuda_first_ms": 0.3019,
+        "cuda_median_ms": 0.2083
+      },
+      {
+        "mode": "wide",
+        "placements": 5,
+        "cells": 3079,
+        "nets": 509,
+        "pins": 81445,
+        "first_hpwl_dbu": 222844825293,
+        "cpu_reference_ms": 7.2474,
+        "device_setup_ms": 1.6813,
+        "cuda_first_ms": 0.2381,
+        "cuda_median_ms": 0.1898
+      },
+      {
+        "mode": "mixed",
+        "placements": 23,
+        "cells": 16281,
+        "nets": 32771,
+        "pins": 323940,
+        "first_hpwl_dbu": 330998993474,
+        "cpu_reference_ms": 187.793,
+        "device_setup_ms": 6.2024,
+        "cuda_first_ms": 3.9523,
+        "cuda_median_ms": 3.7966
+      }
+    ]
+  },
+  "constraints": {
+    "benchmark": "synthetic_constraint_assembly_fp64",
+    "device": "NVIDIA A100-SXM4-80GB",
+    "backend": "cuda",
+    "repeats": 5,
+    "validated_systems": 58,
+    "cases": [
+      {
+        "sources": 9,
+        "batch": 1,
+        "n": 27,
+        "reduced_n": 9,
+        "outputs": 46,
+        "numpy_ms": 0.099476,
+        "backend_ms": 0.278736,
+        "setup_and_first_ms": 555.07603,
+        "resident_ms": 0.020293,
+        "max_assembly_diff": 0,
+        "max_solution_diff": 4.440892098500626e-16,
+        "max_backward_error": 1.7311597673781958e-16
+      },
+      {
+        "sources": 96,
+        "batch": 16,
+        "n": 288,
+        "reduced_n": 96,
+        "outputs": 8384,
+        "numpy_ms": 1.090547,
+        "backend_ms": 1.12073,
+        "setup_and_first_ms": 3.40221,
+        "resident_ms": 0.020246,
+        "max_assembly_diff": 0,
+        "max_solution_diff": 1.5543122344752192e-15,
+        "max_backward_error": 4.11828471611894e-16
+      },
+      {
+        "sources": 2496,
+        "batch": 1,
+        "n": 7488,
+        "reduced_n": 2496,
+        "outputs": 13724,
+        "numpy_ms": 0.430931,
+        "backend_ms": 0.465982,
+        "setup_and_first_ms": 5.735543,
+        "resident_ms": 0.019672,
+        "max_assembly_diff": 0,
+        "max_solution_diff": 1.3322676295501878e-15,
+        "max_backward_error": 3.5934996502833644e-16
+      },
+      {
+        "sources": 2496,
+        "batch": 32,
+        "n": 7488,
+        "reduced_n": 2496,
+        "outputs": 439168,
+        "numpy_ms": 14.903353,
+        "backend_ms": 11.706446,
+        "setup_and_first_ms": 30.743698,
+        "resident_ms": 0.021224,
+        "max_assembly_diff": 0,
+        "max_solution_diff": 1.7763568394002505e-15,
+        "max_backward_error": 5.463354144840985e-16
+      },
+      {
+        "sources": 12288,
+        "batch": 8,
+        "n": 36864,
+        "reduced_n": 12288,
+        "outputs": 540640,
+        "numpy_ms": 15.503509,
+        "backend_ms": 12.865229,
+        "setup_and_first_ms": 48.021984,
+        "resident_ms": 0.024416,
+        "max_assembly_diff": 0,
+        "max_solution_diff": 1.9984014443252818e-15,
+        "max_backward_error": 5.47694347914631e-16
+      }
+    ]
+  }
+}

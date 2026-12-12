@@ -14,6 +14,7 @@ from unittest.mock import patch
 
 from .cache import Cache, deck_key, digest, physical_key, slots, write_json
 from .pivot import with_pivot
+from .timeline import phase
 from .xyce import expected_names, measurements, normalize_temperature
 
 # A solver may emit measurements before aborting a later step. Xyce also
@@ -178,14 +179,23 @@ class Replay:
             "openroad",
         }:
             stage = "other"
+        tags = {}
+        if stage in {"ngspice", "xyce"}:
+            tags["phase"] = phase(Path(kw.get("cwd") or "."))
         rc = None
         start = time.monotonic()
         try:
             proc = self.run(cmd, *pos, **kw)
             rc = proc.returncode
             return proc
+        except subprocess.TimeoutExpired:
+            tags["timed_out"] = True
+            raise
+        except subprocess.CalledProcessError as exc:
+            rc = exc.returncode
+            raise
         finally:
-            self.log(stage, start, rc=rc)
+            self.log(stage, start, rc=rc, **tags)
 
     def run_physical(
         self, gds_path, sp_path, top_cell, required_ports, work_dir, timeout_s=180

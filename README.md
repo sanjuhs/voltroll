@@ -4,6 +4,20 @@ Open-source experiments for faster SKY130A simulation and chip verification. Vol
 
 **For an extracted SKY130A deck, start with CPU KLU and verified model selection.** For a large population of independent simplified cells, start with the CUDA simulator. The integrated GPU solver took longer on our complete 2,496-FET BSIM4 test. Full MacroGen V3 signoff in seconds remains unproven.
 
+## Run the Docker verifier
+
+On Linux amd64, build from this checkout and run the offline checks. Only the last command needs an NVIDIA GPU.
+
+```sh
+docker build -f docker/Dockerfile -t voltroll:sky130 .
+docker run --rm --network none voltroll:sky130
+docker run --rm --network none --gpus all voltroll:sky130 voltroll.doctor --gpu
+```
+
+The [replay guide](docs/docker.md) covers SHA-256 recovery of V3 submissions, the Toronto schedules, and paired runs with fresh or resident containers. Results include a Markdown comparison, per-stage CSV and machine-readable timings. Both the control and trial must pass with identical recorded measurements for a ratio.
+
+[Docker validation results](docs/docker.md#measured-results) include a shortened extracted ROM replay, three SKY130A GPU corner checks and six CUDA component benchmarks. The ROM comparison measures CPU optimizations. The physical signoff tools still run on CPU.
+
 ## Results at a glance
 
 | Workload | Control | Trial | What was verified |

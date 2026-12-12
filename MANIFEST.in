@@ -7,3 +7,4 @@ include native/tests/*.cpp native/tests/*.py native/tests/*.c
 include xyce_native/Makefile xyce_native/*.cpp xyce_native/*.hpp xyce_native/*.py xyce_native/*.in
 include voltroll/*.cl voltroll/*.cuh
 recursive-include native/batch *.cpp *.c *.sh *.py
+include docker/Dockerfile docker/Dockerfile.dockerignore docker/cache/.keep docker/fetch_eda.py docker/requirements.txt docker/build-native.sh docker/build-runtime.sh

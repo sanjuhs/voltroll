@@ -1,0 +1,929 @@
+{
+  "description": "Synthetic 128 x 16 ROM diagnostic, one payload, one address, TT, 16 named measurements, 5211 extracted resistors. Not an official grade. CPU only.",
+  "host": "Linux amd64, rootless Docker 29.9.2, VFS, four CPU equivalents, 16 GiB cgroup limit",
+  "cold": {
+    "image_id": "sha256:7a5e0d8aba83f7f55b09b2e96e3911d62ff0ae8ee5831a4fb5da7667d408f6c5",
+    "preflight_s": 40.89804394499879,
+    "summary": {
+      "container_s": {
+        "baseline": 63.89930239199748,
+        "candidate": 61.44489779899595,
+        "median_paired_ratio": 1.0399448071511257,
+        "ratio": 1.0399448071511257
+      },
+      "finished": 1,
+      "grade_wall_s": {
+        "baseline": 26.794145813997602,
+        "candidate": 17.159876557001553,
+        "median_paired_ratio": 1.5614416412025462,
+        "ratio": 1.5614416412025462
+      },
+      "matched": 1,
+      "requested": 1
+    },
+    "repeat": 1,
+    "slots": 2,
+    "trials": [
+      {
+        "order": [
+          "stock",
+          "bins"
+        ],
+        "measurements": 16,
+        "different": 0,
+        "status": "matched",
+        "container_ratio": 1.0399448071511257,
+        "grade_ratio": 1.5614416412025462,
+        "stock": {
+          "status": "passed",
+          "container_s": 63.89930239199748,
+          "grade_wall_s": 26.794145813997602,
+          "stages": {
+            "compile": {
+              "active_s": 0.547298536002927,
+              "calls": 1,
+              "errors": 0,
+              "max_s": 0.547298536002927,
+              "min_s": 0.547298536002927,
+              "span_s": 0.547298536002927,
+              "timeouts": 0,
+              "unknown_rc": 0
+            },
+            "klayout": {
+              "active_s": 5.880966199998511,
+              "calls": 1,
+              "errors": 0,
+              "max_s": 5.880966199998511,
+              "min_s": 5.880966199998511,
+              "span_s": 5.880966199998511,
+              "timeouts": 0,
+              "unknown_rc": 0
+            },
+            "magic_ant": {
+              "active_s": 2.7037438790066517,
+              "calls": 1,
+              "errors": 0,
+              "max_s": 2.7037438790066517,
+              "min_s": 2.7037438790066517,
+              "span_s": 2.7037438790066517,
+              "timeouts": 0,
+              "unknown_rc": 0
+            },
+            "magic_drc": {
+              "active_s": 2.751880882999103,
+              "calls": 1,
+              "errors": 0,
+              "max_s": 2.751880882999103,
+              "min_s": 2.751880882999103,
+              "span_s": 2.751880882999103,
+              "timeouts": 0,
+              "unknown_rc": 0
+            },
+            "magic_lvs": {
+              "active_s": 2.0432503240008373,
+              "calls": 1,
+              "errors": 0,
+              "max_s": 2.0432503240008373,
+              "min_s": 2.0432503240008373,
+              "span_s": 2.0432503240008373,
+              "timeouts": 0,
+              "unknown_rc": 0
+            },
+            "magic_pex": {
+              "active_s": 2.1234060949936975,
+              "calls": 1,
+              "errors": 0,
+              "max_s": 2.1234060949936975,
+              "min_s": 2.1234060949936975,
+              "span_s": 2.1234060949936975,
+              "timeouts": 0,
+              "unknown_rc": 0
+            },
+            "netgen": {
+              "active_s": 0.07477509599993937,
+              "calls": 1,
+              "errors": 0,
+              "max_s": 0.07477509599993937,
+              "min_s": 0.07477509599993937,
+              "span_s": 0.07477509599993937,
+              "timeouts": 0,
+              "unknown_rc": 0
+            },
+            "physical": {
+              "active_s": 8.562103309996019,
+              "calls": 6,
+              "errors": 0,
+              "max_s": 5.880966199998511,
+              "min_s": 0.07477509599993937,
+              "span_s": 8.572348077999777,
+              "timeouts": 0,
+              "unknown_rc": 0
+            },
+            "pvt": {
+              "active_s": 17.60079687999678,
+              "calls": 1,
+              "errors": 0,
+              "max_s": 17.60079687999678,
+              "min_s": 17.60079687999678,
+              "span_s": 17.60079687999678,
+              "timeouts": 0,
+              "unknown_rc": 0
+            },
+            "queue": {
+              "active_s": 0.0009942390024662018,
+              "calls": 1,
+              "errors": 0,
+              "max_s": 0.0009942390024662018,
+              "min_s": 0.0009942390024662018,
+              "span_s": 0.0009942390024662018,
+              "timeouts": 0,
+              "unknown_rc": 0
+            },
+            "simulation": {
+              "active_s": 17.62820430699503,
+              "calls": 1,
+              "errors": 0,
+              "max_s": 17.62820430699503,
+              "min_s": 17.62820430699503,
+              "span_s": 17.62820430699503,
+              "timeouts": 0,
+              "unknown_rc": 0
+            },
+            "spice": {
+              "active_s": 17.60079687999678,
+              "calls": 1,
+              "errors": 0,
+              "max_s": 17.60079687999678,
+              "min_s": 17.60079687999678,
+              "span_s": 17.60079687999678,
+              "timeouts": 0,
+              "unknown_rc": 0
+            }
+          },
+          "accepted": 0,
+          "model_bins_selected": 0
+        },
+        "bins": {
+          "status": "passed",
+          "container_s": 61.44489779899595,
+          "grade_wall_s": 17.159876557001553,
+          "stages": {
+            "compile": {
+              "active_s": 0.5300374729995383,
+              "calls": 1,
+              "errors": 0,
+              "max_s": 0.5300374729995383,
+              "min_s": 0.5300374729995383,
+              "span_s": 0.5300374729995383,
+              "timeouts": 0,
+              "unknown_rc": 0
+            },
+            "klayout": {
+              "active_s": 5.274577272997703,
+              "calls": 1,
+              "errors": 0,
+              "max_s": 5.274577272997703,
+              "min_s": 5.274577272997703,
+              "span_s": 5.274577272997703,
+              "timeouts": 0,
+              "unknown_rc": 0
+            },
+            "magic_ant": {
+              "active_s": 2.5085718629998155,
+              "calls": 1,
+              "errors": 0,
+              "max_s": 2.5085718629998155,
+              "min_s": 2.5085718629998155,
+              "span_s": 2.5085718629998155,
+              "timeouts": 0,
+              "unknown_rc": 0
+            },
+            "magic_drc": {
+              "active_s": 2.692635238992807,
+              "calls": 1,
+              "errors": 0,
+              "max_s": 2.692635238992807,
+              "min_s": 2.692635238992807,
+              "span_s": 2.692635238992807,
+              "timeouts": 0,
+              "unknown_rc": 0
+            },
+            "magic_lvs": {
+              "active_s": 2.00888486400072,
+              "calls": 1,
+              "errors": 0,
+              "max_s": 2.00888486400072,
+              "min_s": 2.00888486400072,
+              "span_s": 2.00888486400072,
+              "timeouts": 0,
+              "unknown_rc": 0
+            },
+            "magic_pex": {
+              "active_s": 1.8410653329992783,
+              "calls": 1,
+              "errors": 0,
+              "max_s": 1.8410653329992783,
+              "min_s": 1.8410653329992783,
+              "span_s": 1.8410653329992783,
+              "timeouts": 0,
+              "unknown_rc": 0
+            },
+            "model_bins": {
+              "active_s": 0.12844905300153187,
+              "calls": 1,
+              "errors": 0,
+              "max_s": 0.12844905300153187,
+              "min_s": 0.12844905300153187,
+              "span_s": 0.12844905300153187,
+              "timeouts": 0,
+              "unknown_rc": 0
+            },
+            "model_probe": {
+              "active_s": 0.07327208099741256,
+              "calls": 1,
+              "errors": 0,
+              "max_s": 0.07327208099741256,
+              "min_s": 0.07327208099741256,
+              "span_s": 0.07327208099741256,
+              "timeouts": 0,
+              "unknown_rc": 0
+            },
+            "netgen": {
+              "active_s": 0.09161145799589576,
+              "calls": 1,
+              "errors": 0,
+              "max_s": 0.09161145799589576,
+              "min_s": 0.09161145799589576,
+              "span_s": 0.09161145799589576,
+              "timeouts": 0,
+              "unknown_rc": 0
+            },
+            "physical": {
+              "active_s": 7.603636681997159,
+              "calls": 6,
+              "errors": 0,
+              "max_s": 5.274577272997703,
+              "min_s": 0.09161145799589576,
+              "span_s": 7.607675506995292,
+              "timeouts": 0,
+              "unknown_rc": 0
+            },
+            "pvt": {
+              "active_s": 8.810623028002738,
+              "calls": 1,
+              "errors": 0,
+              "max_s": 8.810623028002738,
+              "min_s": 8.810623028002738,
+              "span_s": 8.810623028002738,
+              "timeouts": 0,
+              "unknown_rc": 0
+            },
+            "queue": {
+              "active_s": 0.0018873709996114485,
+              "calls": 1,
+              "errors": 0,
+              "max_s": 0.0018873709996114485,
+              "min_s": 0.0018873709996114485,
+              "span_s": 0.0018873709996114485,
+              "timeouts": 0,
+              "unknown_rc": 0
+            },
+            "simulation": {
+              "active_s": 8.982944158000464,
+              "calls": 1,
+              "errors": 0,
+              "max_s": 8.982944158000464,
+              "min_s": 8.982944158000464,
+              "span_s": 8.982944158000464,
+              "timeouts": 0,
+              "unknown_rc": 0
+            },
+            "spice": {
+              "active_s": 8.88389510900015,
+              "calls": 2,
+              "errors": 0,
+              "max_s": 8.810623028002738,
+              "min_s": 0.07327208099741256,
+              "span_s": 8.898864119000791,
+              "timeouts": 0,
+              "unknown_rc": 0
+            }
+          },
+          "accepted": 0,
+          "model_bins_selected": 1
+        }
+      }
+    ]
+  },
+  "warm": {
+    "image_id": "sha256:7a5e0d8aba83f7f55b09b2e96e3911d62ff0ae8ee5831a4fb5da7667d408f6c5",
+    "preflight_s": 41.80746819599881,
+    "summary": {
+      "container_s": {
+        "baseline": 50.86823358300171,
+        "candidate": 36.19628753399593,
+        "median_paired_ratio": 1.4051334017653225,
+        "ratio": 1.405343946812936
+      },
+      "finished": 2,
+      "grade_wall_s": {
+        "baseline": 49.82943864600384,
+        "candidate": 34.89697100199555,
+        "median_paired_ratio": 1.427678138987445,
+        "ratio": 1.4279015403128938
+      },
+      "matched": 2,
+      "requested": 2
+    },
+    "repeat": 2,
+    "slots": 2,
+    "sessions": [
+      {
+        "job": 1,
+        "startup_s": 45.13605936800013,
+        "teardown_s": 2.2568079240008956
+      }
+    ],
+    "study_s": 176.8262127630005,
+    "trials": [
+      {
+        "order": [
+          "stock",
+          "bins"
+        ],
+        "measurements": 16,
+        "different": 0,
+        "status": "matched",
+        "container_ratio": 1.4279678573357055,
+        "grade_ratio": 1.443536956905138,
+        "stock": {
+          "status": "passed",
+          "container_s": 26.081858134995855,
+          "grade_wall_s": 25.542347523005446,
+          "stages": {
+            "compile": {
+              "active_s": 0.6267829399948823,
+              "calls": 1,
+              "errors": 0,
+              "max_s": 0.6267829399948823,
+              "min_s": 0.6267829399948823,
+              "span_s": 0.6267829399948823,
+              "timeouts": 0,
+              "unknown_rc": 0
+            },
+            "klayout": {
+              "active_s": 4.536835113001871,
+              "calls": 1,
+              "errors": 0,
+              "max_s": 4.536835113001871,
+              "min_s": 4.536835113001871,
+              "span_s": 4.536835113001871,
+              "timeouts": 0,
+              "unknown_rc": 0
+            },
+            "magic_ant": {
+              "active_s": 2.2465102459973423,
+              "calls": 1,
+              "errors": 0,
+              "max_s": 2.2465102459973423,
+              "min_s": 2.2465102459973423,
+              "span_s": 2.2465102459973423,
+              "timeouts": 0,
+              "unknown_rc": 0
+            },
+            "magic_drc": {
+              "active_s": 2.246478423003282,
+              "calls": 1,
+              "errors": 0,
+              "max_s": 2.246478423003282,
+              "min_s": 2.246478423003282,
+              "span_s": 2.246478423003282,
+              "timeouts": 0,
+              "unknown_rc": 0
+            },
+            "magic_lvs": {
+              "active_s": 1.458910086999822,
+              "calls": 1,
+              "errors": 0,
+              "max_s": 1.458910086999822,
+              "min_s": 1.458910086999822,
+              "span_s": 1.458910086999822,
+              "timeouts": 0,
+              "unknown_rc": 0
+            },
+            "magic_pex": {
+              "active_s": 1.9231910620001145,
+              "calls": 1,
+              "errors": 0,
+              "max_s": 1.9231910620001145,
+              "min_s": 1.9231910620001145,
+              "span_s": 1.9231910620001145,
+              "timeouts": 0,
+              "unknown_rc": 0
+            },
+            "netgen": {
+              "active_s": 0.05366556799708633,
+              "calls": 1,
+              "errors": 0,
+              "max_s": 0.05366556799708633,
+              "min_s": 0.05366556799708633,
+              "span_s": 0.05366556799708633,
+              "timeouts": 0,
+              "unknown_rc": 0
+            },
+            "physical": {
+              "active_s": 6.76112279699737,
+              "calls": 6,
+              "errors": 0,
+              "max_s": 4.536835113001871,
+              "min_s": 0.05366556799708633,
+              "span_s": 6.766991978001897,
+              "timeouts": 0,
+              "unknown_rc": 0
+            },
+            "pvt": {
+              "active_s": 18.060483198998554,
+              "calls": 1,
+              "errors": 0,
+              "max_s": 18.060483198998554,
+              "min_s": 18.060483198998554,
+              "span_s": 18.060483198998554,
+              "timeouts": 0,
+              "unknown_rc": 0
+            },
+            "queue": {
+              "active_s": 0.0013419309980235994,
+              "calls": 1,
+              "errors": 0,
+              "max_s": 0.0013419309980235994,
+              "min_s": 0.0013419309980235994,
+              "span_s": 0.0013419309980235994,
+              "timeouts": 0,
+              "unknown_rc": 0
+            },
+            "simulation": {
+              "active_s": 18.09350601299957,
+              "calls": 1,
+              "errors": 0,
+              "max_s": 18.09350601299957,
+              "min_s": 18.09350601299957,
+              "span_s": 18.09350601299957,
+              "timeouts": 0,
+              "unknown_rc": 0
+            },
+            "spice": {
+              "active_s": 18.060483198998554,
+              "calls": 1,
+              "errors": 0,
+              "max_s": 18.060483198998554,
+              "min_s": 18.060483198998554,
+              "span_s": 18.060483198998554,
+              "timeouts": 0,
+              "unknown_rc": 0
+            }
+          },
+          "accepted": 0,
+          "model_bins_selected": 0
+        },
+        "bins": {
+          "status": "passed",
+          "container_s": 18.265017661993625,
+          "grade_wall_s": 17.694280288997106,
+          "stages": {
+            "compile": {
+              "active_s": 0.3853132549993461,
+              "calls": 1,
+              "errors": 0,
+              "max_s": 0.3853132549993461,
+              "min_s": 0.3853132549993461,
+              "span_s": 0.3853132549993461,
+              "timeouts": 0,
+              "unknown_rc": 0
+            },
+            "klayout": {
+              "active_s": 5.362790072998905,
+              "calls": 1,
+              "errors": 0,
+              "max_s": 5.362790072998905,
+              "min_s": 5.362790072998905,
+              "span_s": 5.362790072998905,
+              "timeouts": 0,
+              "unknown_rc": 0
+            },
+            "magic_ant": {
+              "active_s": 2.5280513879988575,
+              "calls": 1,
+              "errors": 0,
+              "max_s": 2.5280513879988575,
+              "min_s": 2.5280513879988575,
+              "span_s": 2.5280513879988575,
+              "timeouts": 0,
+              "unknown_rc": 0
+            },
+            "magic_drc": {
+              "active_s": 2.691184658004204,
+              "calls": 1,
+              "errors": 0,
+              "max_s": 2.691184658004204,
+              "min_s": 2.691184658004204,
+              "span_s": 2.691184658004204,
+              "timeouts": 0,
+              "unknown_rc": 0
+            },
+            "magic_lvs": {
+              "active_s": 1.7955481099997996,
+              "calls": 1,
+              "errors": 0,
+              "max_s": 1.7955481099997996,
+              "min_s": 1.7955481099997996,
+              "span_s": 1.7955481099997996,
+              "timeouts": 0,
+              "unknown_rc": 0
+            },
+            "magic_pex": {
+              "active_s": 2.0643437129983795,
+              "calls": 1,
+              "errors": 0,
+              "max_s": 2.0643437129983795,
+              "min_s": 2.0643437129983795,
+              "span_s": 2.0643437129983795,
+              "timeouts": 0,
+              "unknown_rc": 0
+            },
+            "model_bins": {
+              "active_s": 0.20757330199558055,
+              "calls": 1,
+              "errors": 0,
+              "max_s": 0.20757330199558055,
+              "min_s": 0.20757330199558055,
+              "span_s": 0.20757330199558055,
+              "timeouts": 0,
+              "unknown_rc": 0
+            },
+            "model_probe": {
+              "active_s": 0.12826767899969127,
+              "calls": 1,
+              "errors": 0,
+              "max_s": 0.12826767899969127,
+              "min_s": 0.12826767899969127,
+              "span_s": 0.12826767899969127,
+              "timeouts": 0,
+              "unknown_rc": 0
+            },
+            "netgen": {
+              "active_s": 0.10112220000155503,
+              "calls": 1,
+              "errors": 0,
+              "max_s": 0.10112220000155503,
+              "min_s": 0.10112220000155503,
+              "span_s": 0.10112220000155503,
+              "timeouts": 0,
+              "unknown_rc": 0
+            },
+            "physical": {
+              "active_s": 7.754280923996703,
+              "calls": 6,
+              "errors": 0,
+              "max_s": 5.362790072998905,
+              "min_s": 0.10112220000155503,
+              "span_s": 7.764206221996574,
+              "timeouts": 0,
+              "unknown_rc": 0
+            },
+            "pvt": {
+              "active_s": 9.2392478499969,
+              "calls": 1,
+              "errors": 0,
+              "max_s": 9.2392478499969,
+              "min_s": 9.2392478499969,
+              "span_s": 9.2392478499969,
+              "timeouts": 0,
+              "unknown_rc": 0
+            },
+            "queue": {
+              "active_s": 0.0015039840000099503,
+              "calls": 1,
+              "errors": 0,
+              "max_s": 0.0015039840000099503,
+              "min_s": 0.0015039840000099503,
+              "span_s": 0.0015039840000099503,
+              "timeouts": 0,
+              "unknown_rc": 0
+            },
+            "simulation": {
+              "active_s": 9.497533818997908,
+              "calls": 1,
+              "errors": 0,
+              "max_s": 9.497533818997908,
+              "min_s": 9.497533818997908,
+              "span_s": 9.497533818997908,
+              "timeouts": 0,
+              "unknown_rc": 0
+            },
+            "spice": {
+              "active_s": 9.367515528996591,
+              "calls": 2,
+              "errors": 0,
+              "max_s": 9.2392478499969,
+              "min_s": 0.12826767899969127,
+              "span_s": 9.412220275997242,
+              "timeouts": 0,
+              "unknown_rc": 0
+            }
+          },
+          "accepted": 0,
+          "model_bins_selected": 1
+        }
+      },
+      {
+        "order": [
+          "bins",
+          "stock"
+        ],
+        "measurements": 16,
+        "different": 0,
+        "status": "matched",
+        "container_ratio": 1.3822989461949398,
+        "grade_ratio": 1.4118193210697518,
+        "stock": {
+          "status": "passed",
+          "container_s": 24.786375448005856,
+          "grade_wall_s": 24.28709112299839,
+          "stages": {
+            "compile": {
+              "active_s": 0.3908420070001739,
+              "calls": 1,
+              "errors": 0,
+              "max_s": 0.3908420070001739,
+              "min_s": 0.3908420070001739,
+              "span_s": 0.3908420070001739,
+              "timeouts": 0,
+              "unknown_rc": 0
+            },
+            "klayout": {
+              "active_s": 5.059049383999081,
+              "calls": 1,
+              "errors": 0,
+              "max_s": 5.059049383999081,
+              "min_s": 5.059049383999081,
+              "span_s": 5.059049383999081,
+              "timeouts": 0,
+              "unknown_rc": 0
+            },
+            "magic_ant": {
+              "active_s": 2.277977257996099,
+              "calls": 1,
+              "errors": 0,
+              "max_s": 2.277977257996099,
+              "min_s": 2.277977257996099,
+              "span_s": 2.277977257996099,
+              "timeouts": 0,
+              "unknown_rc": 0
+            },
+            "magic_drc": {
+              "active_s": 2.21261792700534,
+              "calls": 1,
+              "errors": 0,
+              "max_s": 2.21261792700534,
+              "min_s": 2.21261792700534,
+              "span_s": 2.21261792700534,
+              "timeouts": 0,
+              "unknown_rc": 0
+            },
+            "magic_lvs": {
+              "active_s": 1.4463927320030052,
+              "calls": 1,
+              "errors": 0,
+              "max_s": 1.4463927320030052,
+              "min_s": 1.4463927320030052,
+              "span_s": 1.4463927320030052,
+              "timeouts": 0,
+              "unknown_rc": 0
+            },
+            "magic_pex": {
+              "active_s": 1.91249489600159,
+              "calls": 1,
+              "errors": 0,
+              "max_s": 1.91249489600159,
+              "min_s": 1.91249489600159,
+              "span_s": 1.91249489600159,
+              "timeouts": 0,
+              "unknown_rc": 0
+            },
+            "netgen": {
+              "active_s": 0.07308549599838443,
+              "calls": 1,
+              "errors": 0,
+              "max_s": 0.07308549599838443,
+              "min_s": 0.07308549599838443,
+              "span_s": 0.07308549599838443,
+              "timeouts": 0,
+              "unknown_rc": 0
+            },
+            "physical": {
+              "active_s": 7.267681996003375,
+              "calls": 6,
+              "errors": 0,
+              "max_s": 5.059049383999081,
+              "min_s": 0.07308549599838443,
+              "span_s": 7.272904845005542,
+              "timeouts": 0,
+              "unknown_rc": 0
+            },
+            "pvt": {
+              "active_s": 16.55391271699773,
+              "calls": 1,
+              "errors": 0,
+              "max_s": 16.55391271699773,
+              "min_s": 16.55391271699773,
+              "span_s": 16.55391271699773,
+              "timeouts": 0,
+              "unknown_rc": 0
+            },
+            "queue": {
+              "active_s": 0.0008153950038831681,
+              "calls": 1,
+              "errors": 0,
+              "max_s": 0.0008153950038831681,
+              "min_s": 0.0008153950038831681,
+              "span_s": 0.0008153950038831681,
+              "timeouts": 0,
+              "unknown_rc": 0
+            },
+            "simulation": {
+              "active_s": 16.57879871699697,
+              "calls": 1,
+              "errors": 0,
+              "max_s": 16.57879871699697,
+              "min_s": 16.57879871699697,
+              "span_s": 16.57879871699697,
+              "timeouts": 0,
+              "unknown_rc": 0
+            },
+            "spice": {
+              "active_s": 16.55391271699773,
+              "calls": 1,
+              "errors": 0,
+              "max_s": 16.55391271699773,
+              "min_s": 16.55391271699773,
+              "span_s": 16.55391271699773,
+              "timeouts": 0,
+              "unknown_rc": 0
+            }
+          },
+          "accepted": 0,
+          "model_bins_selected": 0
+        },
+        "bins": {
+          "status": "passed",
+          "container_s": 17.931269872002304,
+          "grade_wall_s": 17.202690712998447,
+          "stages": {
+            "compile": {
+              "active_s": 0.44389345699892147,
+              "calls": 1,
+              "errors": 0,
+              "max_s": 0.44389345699892147,
+              "min_s": 0.44389345699892147,
+              "span_s": 0.44389345699892147,
+              "timeouts": 0,
+              "unknown_rc": 0
+            },
+            "klayout": {
+              "active_s": 5.952592898000148,
+              "calls": 1,
+              "errors": 0,
+              "max_s": 5.952592898000148,
+              "min_s": 5.952592898000148,
+              "span_s": 5.952592898000148,
+              "timeouts": 0,
+              "unknown_rc": 0
+            },
+            "magic_ant": {
+              "active_s": 2.385190994995355,
+              "calls": 1,
+              "errors": 0,
+              "max_s": 2.385190994995355,
+              "min_s": 2.385190994995355,
+              "span_s": 2.385190994995355,
+              "timeouts": 0,
+              "unknown_rc": 0
+            },
+            "magic_drc": {
+              "active_s": 2.695578838000074,
+              "calls": 1,
+              "errors": 0,
+              "max_s": 2.695578838000074,
+              "min_s": 2.695578838000074,
+              "span_s": 2.695578838000074,
+              "timeouts": 0,
+              "unknown_rc": 0
+            },
+            "magic_lvs": {
+              "active_s": 1.7611583289981354,
+              "calls": 1,
+              "errors": 0,
+              "max_s": 1.7611583289981354,
+              "min_s": 1.7611583289981354,
+              "span_s": 1.7611583289981354,
+              "timeouts": 0,
+              "unknown_rc": 0
+            },
+            "magic_pex": {
+              "active_s": 1.8743536890033283,
+              "calls": 1,
+              "errors": 0,
+              "max_s": 1.8743536890033283,
+              "min_s": 1.8743536890033283,
+              "span_s": 1.8743536890033283,
+              "timeouts": 0,
+              "unknown_rc": 0
+            },
+            "model_bins": {
+              "active_s": 0.11368042799585965,
+              "calls": 1,
+              "errors": 0,
+              "max_s": 0.11368042799585965,
+              "min_s": 0.11368042799585965,
+              "span_s": 0.11368042799585965,
+              "timeouts": 0,
+              "unknown_rc": 0
+            },
+            "model_probe": {
+              "active_s": 0.060566519998246804,
+              "calls": 1,
+              "errors": 0,
+              "max_s": 0.060566519998246804,
+              "min_s": 0.060566519998246804,
+              "span_s": 0.060566519998246804,
+              "timeouts": 0,
+              "unknown_rc": 0
+            },
+            "netgen": {
+              "active_s": 0.08508671800518641,
+              "calls": 1,
+              "errors": 0,
+              "max_s": 0.08508671800518641,
+              "min_s": 0.08508671800518641,
+              "span_s": 0.08508671800518641,
+              "timeouts": 0,
+              "unknown_rc": 0
+            },
+            "physical": {
+              "active_s": 8.162320757997804,
+              "calls": 6,
+              "errors": 0,
+              "max_s": 5.952592898000148,
+              "min_s": 0.08508671800518641,
+              "span_s": 8.172111063999182,
+              "timeouts": 0,
+              "unknown_rc": 0
+            },
+            "pvt": {
+              "active_s": 8.389868300000671,
+              "calls": 1,
+              "errors": 0,
+              "max_s": 8.389868300000671,
+              "min_s": 8.389868300000671,
+              "span_s": 8.389868300000671,
+              "timeouts": 0,
+              "unknown_rc": 0
+            },
+            "queue": {
+              "active_s": 0.000978379997832235,
+              "calls": 1,
+              "errors": 0,
+              "max_s": 0.000978379997832235,
+              "min_s": 0.000978379997832235,
+              "span_s": 0.000978379997832235,
+              "timeouts": 0,
+              "unknown_rc": 0
+            },
+            "simulation": {
+              "active_s": 8.54417118299898,
+              "calls": 1,
+              "errors": 0,
+              "max_s": 8.54417118299898,
+              "min_s": 8.54417118299898,
+              "span_s": 8.54417118299898,
+              "timeouts": 0,
+              "unknown_rc": 0
+            },
+            "spice": {
+              "active_s": 8.450434819998918,
+              "calls": 2,
+              "errors": 0,
+              "max_s": 8.389868300000671,
+              "min_s": 0.060566519998246804,
+              "span_s": 8.466239187997417,
+              "timeouts": 0,
+              "unknown_rc": 0
+            }
+          },
+          "accepted": 0,
+          "model_bins_selected": 1
+        }
+      }
+    ]
+  }
+}
