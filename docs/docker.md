@@ -109,6 +109,27 @@ A 4-CPU, 16 GiB Linux worker ran the built image with the rootless Docker 29.9.2
 
 The resident container took 47.39 s to start and remove. The whole four-grade experiment, including preflight, took 176.83 s. The VFS driver copies the image for new containers. Expect different startup costs on overlay storage. With just two resident pairs on a shared worker, these are diagnostic measurements. [Timing records for all six runs](../benchmarks/docker-rom.json) include each physical stage and simulation. No private layouts or stimuli are included.
 
+The following table uses median active seconds across the two resident repeats. Both arms ran the same physical tools. Their timing differences reflect run-to-run variation. Solver and physical rows overlap other rows.
+
+| Stage | Stock KLU | Indexed with model selection |
+|:---|---:|---:|
+| Python compiler | 0.509 | 0.415 |
+| Magic full DRC | 2.230 | 2.693 |
+| KLayout MR DRC | 4.798 | 5.658 |
+| Magic antenna | 2.262 | 2.457 |
+| Magic LVS extraction | 1.453 | 1.778 |
+| Netgen LVS comparison | 0.063 | 0.093 |
+| Magic RC extraction | 1.918 | 1.969 |
+| SPICE PVT and carry | 17.307 | 8.815 |
+| SPICE model probe | – | 0.094 |
+| All physical checks | 7.014 | 7.958 |
+| All solver processes | 17.307 | 8.909 |
+| Solver slot wait | 0.001 | 0.001 |
+| Model selection including probes | – | 0.161 |
+| Simulation including queue and validation | 17.336 | 9.021 |
+
+The single TT transient appears in the PVT row. Neither arm ran SVNM, Monte Carlo, Liberty checks or P&R on this fixture.
+
 ### A100 worker
 
 The public build scripts from `6bbfe30` ran in a separate Ubuntu 24.04 job on one A100 SXM4 80 GB. This tested the runtime installation directly. The local Docker image was exercised on CPU. No private grader or submission went to the GPU job.
