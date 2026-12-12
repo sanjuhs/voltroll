@@ -18,3 +18,5 @@ runs/
 *.mt[0-9]*
 *.prn
 .env
+docker/cache/*
+!docker/cache/.keep
